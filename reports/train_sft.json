@@ -1,0 +1,110 @@
+{
+  "model": "LiquidAI/LFM3-1.7B",
+  "checkpoint": "models/sft-lora/checkpoint-150",
+  "train_examples": 3000,
+  "steps_done": 150,
+  "steps_planned": 376,
+  "epochs_done": 0.8,
+  "epochs_planned": 2,
+  "per_device_batch": 4,
+  "grad_accum": 4,
+  "effective_batch": 16,
+  "learning_rate": 0.0002,
+  "lr_schedule": "cosine",
+  "max_length": 2048,
+  "seed": 0,
+  "lora": {
+    "r": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "targets": [
+      "in_proj",
+      "k_proj",
+      "o_proj",
+      "out_proj",
+      "q_proj",
+      "v_proj",
+      "w1",
+      "w2",
+      "w3"
+    ]
+  },
+  "loss_curve": [
+    {
+      "step": 10,
+      "loss": 1.060943031311035,
+      "token_accuracy": 0.8035146906971932
+    },
+    {
+      "step": 20,
+      "loss": 0.2520916938781738,
+      "token_accuracy": 0.9285441115498543
+    },
+    {
+      "step": 30,
+      "loss": 0.04817696511745453,
+      "token_accuracy": 0.9805613473057747
+    },
+    {
+      "step": 40,
+      "loss": 0.015610595047473908,
+      "token_accuracy": 0.9932607233524322
+    },
+    {
+      "step": 50,
+      "loss": 0.017876814305782317,
+      "token_accuracy": 0.9936127945780754
+    },
+    {
+      "step": 60,
+      "loss": 0.008182428777217865,
+      "token_accuracy": 0.9983195513486862
+    },
+    {
+      "step": 70,
+      "loss": 0.0190699964761734,
+      "token_accuracy": 0.9948367193341255
+    },
+    {
+      "step": 80,
+      "loss": 0.003258896991610527,
+      "token_accuracy": 0.9982630923390389
+    },
+    {
+      "step": 90,
+      "loss": 0.0010424811393022538,
+      "token_accuracy": 0.9996621623635292
+    },
+    {
+      "step": 100,
+      "loss": 0.0007594952825456857,
+      "token_accuracy": 0.999709302186966
+    },
+    {
+      "step": 110,
+      "loss": 0.0007546578999608755,
+      "token_accuracy": 0.9994897961616516
+    },
+    {
+      "step": 120,
+      "loss": 0.001778024435043335,
+      "token_accuracy": 0.9990336269140243
+    },
+    {
+      "step": 130,
+      "loss": 0.0011224575340747834,
+      "token_accuracy": 0.9993515744805336
+    },
+    {
+      "step": 140,
+      "loss": 0.00015475761611014605,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 150,
+      "loss": 9.284677216783165e-05,
+      "token_accuracy": 1.0
+    }
+  ],
+  "note": "The planned run was interrupted (the laptop slept on low battery and the process ended at step 157). checkpoint-150 is the last saved checkpoint and is the adapter evaluated here."
+}

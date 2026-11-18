@@ -1,0 +1,7 @@
+{
+  "n": 100,
+  "same_action": 0.89,
+  "same_calls_normalised": 0.79,
+  "identical_text": 0.29,
+  "note": "zero-shot LFM3-1.7B, first 100 test turns: HF transformers bf16 on MPS vs llama.cpp BF16 GGUF (Metal), greedy"
+}

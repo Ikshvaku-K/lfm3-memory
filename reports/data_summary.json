@@ -1,0 +1,38 @@
+{
+  "train": {
+    "records": 3683,
+    "complete": 3000,
+    "partial": 683,
+    "store": 905,
+    "any_call": 1373,
+    "sensitive": 240,
+    "surface_pos": 1310
+  },
+  "dev": {
+    "records": 616,
+    "complete": 500,
+    "partial": 116,
+    "store": 141,
+    "any_call": 216,
+    "sensitive": 41,
+    "surface_pos": 204
+  },
+  "test": {
+    "records": 1262,
+    "complete": 1000,
+    "partial": 262,
+    "store": 272,
+    "any_call": 426,
+    "sensitive": 102,
+    "surface_pos": 466
+  },
+  "test_unseen": {
+    "records": 608,
+    "complete": 500,
+    "partial": 108,
+    "store": 132,
+    "any_call": 212,
+    "sensitive": 41,
+    "surface_pos": 226
+  }
+}

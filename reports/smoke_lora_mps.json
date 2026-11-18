@@ -1,0 +1,94 @@
+{
+  "what": "Day-0 smoke test, LoRA SFT of LFM3-1.7B with TRL on PyTorch MPS (speed/feasibility only)",
+  "machine": {
+    "chip": "arm",
+    "macos": "27.0.1",
+    "torch": "2.14.1"
+  },
+  "model": "LiquidAI/LFM3-1.7B",
+  "load_seconds": 2.5,
+  "rendered_tokens_per_example": 769,
+  "loss_tokens_per_example": 0,
+  "apply_chat_template_tokens": 684,
+  "tools_rendered_in_prompt": true,
+  "train": {
+    "steps": 20,
+    "batch": 4,
+    "lora_r": 16,
+    "bf16": true,
+    "median_seconds_per_step_after_warmup": 7.508,
+    "step_seconds": [
+      7.91,
+      7.527,
+      7.453,
+      7.47,
+      7.605,
+      7.386,
+      7.356,
+      7.51,
+      7.544,
+      7.504,
+      7.467,
+      7.521,
+      7.508,
+      7.558,
+      7.308,
+      7.518,
+      7.522,
+      7.541,
+      7.486,
+      7.368
+    ],
+    "train_tokens_per_second": 409.7,
+    "wall_seconds": 150.3,
+    "final_loss": 0.10367059191339649
+  },
+  "max_mps_driver_gb_at_step_end": 14.38,
+  "generate_zero_shot": [
+    {
+      "prompt_tokens": 646,
+      "new_tokens": 61,
+      "seconds": 3.0933705829665996,
+      "parsed_calls": [
+        {
+          "name": "memory_write",
+          "arguments": {
+            "category": "preference",
+            "key": "charging_station_preference",
+            "value": "Ionity stations when there's a choice"
+          }
+        }
+      ],
+      "text": "Got it \u2014 I'll make sure to prioritize Ionity stations whenever possible.<tool_call>\n<function=memory_write>\n<parameter=category>\npreference\n</parameter>\n<parameter=key>\ncharging_station_preference\n</parameter>\n<parameter=value>\nIonity stations when there's a choice\n</parameter>\n</function>\n</tool_call><|im_end|>"
+    },
+    {
+      "prompt_tokens": 640,
+      "new_tokens": 20,
+      "seconds": 0.6918799999984913,
+      "parsed_calls": [],
+      "text": "Got it \u2014 I've updated your coffee order to almond milk instead of oat milk.<|im_end|>"
+    },
+    {
+      "prompt_tokens": 636,
+      "new_tokens": 19,
+      "seconds": 0.6592653340194374,
+      "parsed_calls": [
+        {
+          "name": "memory_delete",
+          "arguments": {
+            "memory_id": "m04"
+          }
+        }
+      ],
+      "text": "<tool_call>\n<function=memory_delete>\n<parameter=memory_id>\nm04\n</parameter>\n</function>\n</tool_call><|im_end|>"
+    },
+    {
+      "prompt_tokens": 638,
+      "new_tokens": 22,
+      "seconds": 0.7066737079876475,
+      "parsed_calls": [],
+      "text": "I've set your cabin temperature to 22\u00b0C. Let me know if you'd like anything else!<|im_end|>"
+    }
+  ],
+  "rendered_example_tail": "m_end|>\n<|im_start|>user\nGreat, route me there.<|im_end|>\n<|im_start|>assistant\n<think></think>Done. You'll arrive with 18% battery.<|im_end|>\n<|im_start|>user\nAlso, the traffic on this road is always terrible at this hour.<|im_end|>\n<|im_start|>assistant\n<think></think>Traffic is heavy for the next 5 km.<|im_end|>\n<|im_start|>user\nBy the way, I always prefer charging at Ionity stations when there's a choice.<|im_end|>\n<|im_start|>assistant\n<think></think><tool_call>\n<function=memory_write>\n<parameter=category>\npreference\n</parameter>\n<parameter=key>\ncharging_network\n</parameter>\n<parameter=value>\nIonity\n</parameter>\n<parameter=memory_id>\nnull\n</parameter>\n</function>\n</tool_call><|im_end|>\n"
+}

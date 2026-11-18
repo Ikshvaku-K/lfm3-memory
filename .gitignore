@@ -1,0 +1,22 @@
+# Isolated tooling (project-local Python, uv cache, HF cache, llama.cpp build)
+.tools/
+.venv/
+# private planning notes, never published
+SCOPE.md
+EXPLAIN.md
+LEARNING.md
+
+# Generated data, model weights and adapters (rebuilt by make targets)
+/data/
+/models/
+*.gguf
+reports/*.log
+reports/raw/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+.DS_Store

@@ -1,0 +1,51 @@
+{
+  "what": "Day-0 smoke test, d1 latency on PyTorch MPS (speed/feasibility only)",
+  "model": "LiquidAI/d1-Omni-2B",
+  "machine": {
+    "chip": "arm64",
+    "macos": "27.0.1",
+    "torch": "2.14.1"
+  },
+  "load_seconds": 5.3,
+  "calls_per_setting": 20,
+  "eager": {
+    "one_question_ms": 101.7,
+    "four_questions_ms": 175.1
+  },
+  "answers_sample": {
+    "surface": {
+      "type": "noul",
+      "noul": 0.647865293544002
+    },
+    "intent": {
+      "type": "choice",
+      "choice": "vehicle",
+      "confidence": 0.78693380273717,
+      "probabilities": {
+        "store": 0.1520007271302783,
+        "recall": 0.037676498740381495,
+        "forget": 0.005560327271193992,
+        "vehicle": 0.78693380273717,
+        "chat": 0.017828644120976296
+      }
+    },
+    "turn_complete": {
+      "type": "noul",
+      "noul": 0.762043100122214
+    },
+    "sensitive": {
+      "type": "noul",
+      "noul": 0.07214860552328904
+    }
+  },
+  "usage": {
+    "input_tokens": 293,
+    "output_tokens": 0
+  },
+  "compile_seconds_incl_first_calls": 20.8,
+  "compiled": {
+    "one_question_ms": 85.2,
+    "four_questions_ms": 149.3
+  },
+  "peak_mps_driver_gb": 6.51
+}

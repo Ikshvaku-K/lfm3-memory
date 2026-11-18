@@ -1,0 +1,12 @@
+{
+  "name": "sft150",
+  "adapter": "models/sft-lora/checkpoint-150",
+  "base_adapter": null,
+  "llama_cpp": "v0.9.0",
+  "file_mb": {
+    "BF16": 3306.0,
+    "Q8_0": 1760.7,
+    "Q4_K_M": 1048.7,
+    "Q4_0": 1001.0
+  }
+}

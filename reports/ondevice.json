@@ -1,0 +1,79 @@
+{
+  "machine": "Apple M4 Pro, 24 GB",
+  "llama_cpp": "v0.9.0 (Metal)",
+  "prompt_tokens_median": 714.0,
+  "files": {
+    "zeroshot-BF16": {
+      "file_mb": 3306.0,
+      "prefill_pp512_tok_s": {
+        "mean": 2077.8,
+        "sd": 16.4
+      },
+      "decode_tg128_tok_s": {
+        "mean": 62.3,
+        "sd": 0.4
+      },
+      "prompts": 30,
+      "median_prompt_tokens": 714.0,
+      "ttft_ms_median": 368.9,
+      "decode_tok_s_median": 61.4,
+      "e2e_s_median": 0.733,
+      "peak_rss_mb": 4025.3,
+      "model_buffers_mib": []
+    },
+    "zeroshot-Q8_0": {
+      "file_mb": 1760.7,
+      "prefill_pp512_tok_s": {
+        "mean": 2047.0,
+        "sd": 7.7
+      },
+      "decode_tg128_tok_s": {
+        "mean": 107.0,
+        "sd": 0.2
+      },
+      "prompts": 30,
+      "median_prompt_tokens": 714.0,
+      "ttft_ms_median": 367.8,
+      "decode_tok_s_median": 105.5,
+      "e2e_s_median": 0.587,
+      "peak_rss_mb": 2482.2,
+      "model_buffers_mib": []
+    },
+    "zeroshot-Q4_K_M": {
+      "file_mb": 1048.7,
+      "prefill_pp512_tok_s": {
+        "mean": 1978.6,
+        "sd": 32.8
+      },
+      "decode_tg128_tok_s": {
+        "mean": 158.5,
+        "sd": 4.6
+      },
+      "prompts": 30,
+      "median_prompt_tokens": 714.0,
+      "ttft_ms_median": 376.8,
+      "decode_tok_s_median": 153.3,
+      "e2e_s_median": 0.588,
+      "peak_rss_mb": 1771.0,
+      "model_buffers_mib": []
+    },
+    "zeroshot-Q4_0": {
+      "file_mb": 1001.0,
+      "prefill_pp512_tok_s": {
+        "mean": 2068.1,
+        "sd": 2.5
+      },
+      "decode_tg128_tok_s": {
+        "mean": 168.5,
+        "sd": 3.4
+      },
+      "prompts": 30,
+      "median_prompt_tokens": 714.0,
+      "ttft_ms_median": 354.6,
+      "decode_tok_s_median": 161.2,
+      "e2e_s_median": 0.506,
+      "peak_rss_mb": 1724.3,
+      "model_buffers_mib": []
+    }
+  }
+}
