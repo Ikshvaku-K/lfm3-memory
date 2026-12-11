@@ -1,6 +1,1330 @@
 {
-  "buckets_doc": "cached predictions in data/preds and writes reports/write_errors.json:\n  * for every variant and split, each turn that is not an exact match goes into one bucket:\n      missed_call    the gold answer has a tool call, the model made none\n      spurious_call  the gold answer has no call, the model made one\n      wrong_tool     both called, different tools\n      key_only       right tool, category and value; only the memory key name differs\n      value_wrong    right tool, wrong value\n      other_args     anything else (category, memory id, search query)\n    plus the memory slot each missed call belongs to (and whether that slot is held out of training)\n    and, for key_only, which key names the model used instead of the gold one;\n  * for every quantised file NAME-q* with a NAME-bf16 sibling: the turns whose action correctness\n    differs from BF16, split into fixed and broken, with their slots.",
+  "buckets_doc": "cached predictions in data/preds and writes reports/write_errors.json:\n  * for every variant and split, each turn that is not an exact match goes into one bucket:\n      missed_call    the gold answer has a tool call, the model made none\n      spurious_call  the gold answer has no call, the model made one\n      wrong_tool     both called, different tools\n      key_only       right tool, category and value; only the memory key name differs\n      value_wrong    right tool, wrong value\n      other_args     anything else (category, memory id, search query)\n    plus the memory slot each missed call belongs to (and whether that slot is held out of training)\n    and, for key_only, which key names the model used instead of the gold one;\n  * for every quantised file NAME-q* with a NAME-bf16 sibling, and for the METHOD_PAIRS of training methods:\n    the turns whose action correctness differs from the reference, split into fixed and broken, with their slots.",
   "errors": {
+    "dpo0-bf16": {
+      "test": {
+        "n": 1000,
+        "not_exact": 231,
+        "buckets": {
+          "spurious_call": 88,
+          "key_only": 69,
+          "value_wrong": 55,
+          "other_args": 12,
+          "missed_call": 5,
+          "wrong_tool": 2
+        },
+        "missed_by_slot": [
+          {
+            "slot": "music_genre",
+            "count": 2,
+            "heldout": false
+          },
+          {
+            "slot": "seat_heating",
+            "count": 1,
+            "heldout": false
+          },
+          {
+            "slot": "pet",
+            "count": 1,
+            "heldout": false
+          },
+          {
+            "slot": "child_activity",
+            "count": 1,
+            "heldout": false
+          }
+        ],
+        "key_only_renames": {
+          "charging_network": {
+            "charging_station": 7
+          },
+          "child_activity": {
+            "schedule": 2,
+            "family": 1
+          },
+          "coffee_order": {
+            "coffee": 3
+          },
+          "commute_departure": {
+            "commute_start": 5,
+            "departure_time": 4,
+            "leave_time": 1
+          },
+          "gym_routine": {
+            "exercise": 8,
+            "child_activity": 1,
+            "commute_activity": 1,
+            "weekend_routine": 1
+          },
+          "home_area": {
+            "home_city": 8,
+            "home": 7,
+            "home_neighborhood": 4
+          },
+          "music_genre": {
+            "music": 3
+          },
+          "pet": {
+            "pets": 1
+          },
+          "seat_heating": {
+            "seat_heat": 11,
+            "cabin_heat": 1
+          }
+        }
+      },
+      "test_unseen": {
+        "n": 500,
+        "not_exact": 125,
+        "buckets": {
+          "key_only": 55,
+          "spurious_call": 47,
+          "missed_call": 10,
+          "other_args": 7,
+          "wrong_tool": 4,
+          "value_wrong": 2
+        },
+        "missed_by_slot": [
+          {
+            "slot": "partner_name",
+            "count": 5,
+            "heldout": true
+          },
+          {
+            "slot": "driving_mode",
+            "count": 5,
+            "heldout": true
+          }
+        ],
+        "key_only_renames": {
+          "ambient_light": {
+            "interior_lights": 17,
+            "ambient_lighting": 10,
+            "lighting": 1,
+            "interior_light_color": 1
+          },
+          "driving_mode": {
+            "drive_mode": 2,
+            "eco_mode": 2
+          },
+          "grocery_routine": {
+            "grocery_shopping": 9,
+            "grocery_run": 4,
+            "groceries": 1
+          },
+          "partner_name": {
+            "partner": 8
+          }
+        }
+      }
+    },
+    "grpo0-bf16": {
+      "test": {
+        "n": 1000,
+        "not_exact": 302,
+        "buckets": {
+          "spurious_call": 107,
+          "value_wrong": 98,
+          "key_only": 50,
+          "missed_call": 35,
+          "other_args": 12
+        },
+        "missed_by_slot": [
+          {
+            "slot": "child_activity",
+            "count": 6,
+            "heldout": false
+          },
+          {
+            "slot": "workplace",
+            "count": 6,
+            "heldout": false
+          },
+          {
+            "slot": "gym_routine",
+            "count": 4,
+            "heldout": false
+          },
+          {
+            "slot": "home_area",
+            "count": 4,
+            "heldout": false
+          },
+          {
+            "slot": "seat_heating",
+            "count": 3,
+            "heldout": false
+          },
+          {
+            "slot": "music_genre",
+            "count": 3,
+            "heldout": false
+          },
+          {
+            "slot": "coffee_order",
+            "count": 3,
+            "heldout": false
+          },
+          {
+            "slot": "pet",
+            "count": 3,
+            "heldout": false
+          },
+          {
+            "slot": "cabin_temperature",
+            "count": 2,
+            "heldout": false
+          },
+          {
+            "slot": "charging_network",
+            "count": 1,
+            "heldout": false
+          }
+        ],
+        "key_only_renames": {
+          "charging_network": {
+            "charging_station": 6,
+            "charging_station_preference": 1
+          },
+          "coffee_order": {
+            "coffee": 4
+          },
+          "commute_departure": {
+            "work_start_time": 3,
+            "work_departure": 1,
+            "work_leave_time": 1
+          },
+          "home_area": {
+            "home_city": 5,
+            "home": 3,
+            "home_address": 1
+          },
+          "seat_heating": {
+            "seat_heating_level_cold": 11,
+            "seat_heat_below_freezing": 8,
+            "seat_heat_level": 2,
+            "seat_heat_level_below_freezing": 2,
+            "seat_heating_cold": 1,
+            "seat_heating_cold_level": 1
+          }
+        }
+      },
+      "test_unseen": {
+        "n": 500,
+        "not_exact": 151,
+        "buckets": {
+          "spurious_call": 44,
+          "key_only": 43,
+          "missed_call": 23,
+          "other_args": 23,
+          "value_wrong": 11,
+          "wrong_tool": 7
+        },
+        "missed_by_slot": [
+          {
+            "slot": "partner_name",
+            "count": 10,
+            "heldout": true
+          },
+          {
+            "slot": "ambient_light",
+            "count": 6,
+            "heldout": true
+          },
+          {
+            "slot": "grocery_routine",
+            "count": 5,
+            "heldout": true
+          },
+          {
+            "slot": "driving_mode",
+            "count": 2,
+            "heldout": true
+          }
+        ],
+        "key_only_renames": {
+          "ambient_light": {
+            "interior_lights_color": 18,
+            "ambient_lighting": 10,
+            "ambient_lighting_color": 1
+          },
+          "driving_mode": {
+            "drive_mode": 5
+          },
+          "grocery_routine": {
+            "grocery_run": 4,
+            "groceries": 3
+          },
+          "partner_name": {
+            "partner": 2
+          }
+        }
+      }
+    },
+    "grpo0-pc": {
+      "test": {
+        "n": 1000,
+        "not_exact": 298,
+        "buckets": {
+          "spurious_call": 103,
+          "value_wrong": 96,
+          "key_only": 52,
+          "missed_call": 33,
+          "other_args": 14
+        },
+        "missed_by_slot": [
+          {
+            "slot": "workplace",
+            "count": 6,
+            "heldout": false
+          },
+          {
+            "slot": "child_activity",
+            "count": 5,
+            "heldout": false
+          },
+          {
+            "slot": "coffee_order",
+            "count": 4,
+            "heldout": false
+          },
+          {
+            "slot": "pet",
+            "count": 4,
+            "heldout": false
+          },
+          {
+            "slot": "home_area",
+            "count": 3,
+            "heldout": false
+          },
+          {
+            "slot": "music_genre",
+            "count": 3,
+            "heldout": false
+          },
+          {
+            "slot": "gym_routine",
+            "count": 3,
+            "heldout": false
+          },
+          {
+            "slot": "cabin_temperature",
+            "count": 2,
+            "heldout": false
+          },
+          {
+            "slot": "seat_heating",
+            "count": 2,
+            "heldout": false
+          },
+          {
+            "slot": "charging_network",
+            "count": 1,
+            "heldout": false
+          }
+        ],
+        "key_only_renames": {
+          "charging_network": {
+            "charging_station": 4,
+            "charging_station_preference": 3
+          },
+          "coffee_order": {
+            "coffee": 4
+          },
+          "commute_departure": {
+            "work_start_time": 4,
+            "commute_start_time": 1,
+            "work_departure_time": 1
+          },
+          "home_area": {
+            "home_city": 6,
+            "home_address": 3,
+            "home_district": 1
+          },
+          "seat_heating": {
+            "seat_heating_level_cold": 10,
+            "seat_heat_below_freezing": 8,
+            "seat_heating_cold_level": 3,
+            "seat_heat_level": 2,
+            "seat_heat_level_below_freezing": 2
+          }
+        }
+      },
+      "test_unseen": {
+        "n": 500,
+        "not_exact": 143,
+        "buckets": {
+          "key_only": 43,
+          "spurious_call": 39,
+          "other_args": 23,
+          "missed_call": 21,
+          "value_wrong": 9,
+          "wrong_tool": 8
+        },
+        "missed_by_slot": [
+          {
+            "slot": "partner_name",
+            "count": 8,
+            "heldout": true
+          },
+          {
+            "slot": "ambient_light",
+            "count": 7,
+            "heldout": true
+          },
+          {
+            "slot": "grocery_routine",
+            "count": 4,
+            "heldout": true
+          },
+          {
+            "slot": "driving_mode",
+            "count": 2,
+            "heldout": true
+          }
+        ],
+        "key_only_renames": {
+          "ambient_light": {
+            "interior_lights_color": 18,
+            "ambient_lighting": 6,
+            "ambient_lighting_color": 5
+          },
+          "driving_mode": {
+            "drive_mode": 5
+          },
+          "grocery_routine": {
+            "grocery_run": 4,
+            "grocery_shopping": 2,
+            "groceries": 1
+          },
+          "partner_name": {
+            "partner": 2
+          }
+        }
+      }
+    },
+    "grpo0s-pc": {
+      "test": {
+        "n": 1000,
+        "not_exact": 324,
+        "buckets": {
+          "spurious_call": 147,
+          "value_wrong": 104,
+          "key_only": 43,
+          "other_args": 15,
+          "missed_call": 11,
+          "wrong_tool": 4
+        },
+        "missed_by_slot": [
+          {
+            "slot": "pet",
+            "count": 6,
+            "heldout": false
+          },
+          {
+            "slot": "home_area",
+            "count": 2,
+            "heldout": false
+          },
+          {
+            "slot": "workplace",
+            "count": 2,
+            "heldout": false
+          },
+          {
+            "slot": "cabin_temperature",
+            "count": 1,
+            "heldout": false
+          }
+        ],
+        "key_only_renames": {
+          "cabin_temperature": {
+            "cabin_temperature_preference": 2
+          },
+          "coffee_order": {
+            "coffee_preference": 1,
+            "coffee": 1
+          },
+          "gym_routine": {
+            "yoga_saturday_morning": 1
+          },
+          "home_area": {
+            "home_city": 4,
+            "home_address": 3,
+            "home_district": 2,
+            "home_location": 2
+          },
+          "music_genre": {
+            "favorite_music": 2,
+            "music_preference": 1
+          },
+          "seat_heating": {
+            "seat_heat_below_freezing": 12,
+            "seat_heating_cold": 7,
+            "seat_heating_cold_level": 3,
+            "seat_heating_level_cold": 2
+          }
+        }
+      },
+      "test_unseen": {
+        "n": 500,
+        "not_exact": 167,
+        "buckets": {
+          "spurious_call": 75,
+          "key_only": 55,
+          "other_args": 21,
+          "value_wrong": 8,
+          "missed_call": 6,
+          "wrong_tool": 2
+        },
+        "missed_by_slot": [
+          {
+            "slot": "partner_name",
+            "count": 3,
+            "heldout": true
+          },
+          {
+            "slot": "driving_mode",
+            "count": 2,
+            "heldout": true
+          },
+          {
+            "slot": "grocery_routine",
+            "count": 1,
+            "heldout": true
+          }
+        ],
+        "key_only_renames": {
+          "ambient_light": {
+            "interior_lights_color": 18,
+            "ambient_lighting_color": 7,
+            "ambient_lighting": 4
+          },
+          "driving_mode": {
+            "default_drive_mode": 4,
+            "drive_mode_default": 1,
+            "driving_mode_daily": 1,
+            "default_driving_mode": 1,
+            "daily_driving_mode": 1
+          },
+          "grocery_routine": {
+            "grocery_run": 8,
+            "grocery_shopping": 4,
+            "groceries": 3
+          },
+          "partner_name": {
+            "partner": 3
+          }
+        }
+      }
+    },
+    "grpo0seed1-pc": {
+      "test": {
+        "n": 1000,
+        "not_exact": 264,
+        "buckets": {
+          "value_wrong": 79,
+          "spurious_call": 74,
+          "missed_call": 50,
+          "key_only": 44,
+          "other_args": 14,
+          "wrong_tool": 3
+        },
+        "missed_by_slot": [
+          {
+            "slot": "child_activity",
+            "count": 18,
+            "heldout": false
+          },
+          {
+            "slot": "pet",
+            "count": 8,
+            "heldout": false
+          },
+          {
+            "slot": "seat_heating",
+            "count": 7,
+            "heldout": false
+          },
+          {
+            "slot": "cabin_temperature",
+            "count": 4,
+            "heldout": false
+          },
+          {
+            "slot": "home_area",
+            "count": 3,
+            "heldout": false
+          },
+          {
+            "slot": "workplace",
+            "count": 3,
+            "heldout": false
+          },
+          {
+            "slot": "route_avoid",
+            "count": 2,
+            "heldout": false
+          },
+          {
+            "slot": "gym_routine",
+            "count": 2,
+            "heldout": false
+          },
+          {
+            "slot": "charging_network",
+            "count": 1,
+            "heldout": false
+          },
+          {
+            "slot": "commute_departure",
+            "count": 1,
+            "heldout": false
+          },
+          {
+            "slot": "coffee_order",
+            "count": 1,
+            "heldout": false
+          }
+        ],
+        "key_only_renames": {
+          "cabin_temperature": {
+            "comfortable_temperature": 1
+          },
+          "charging_network": {
+            "charger_network": 1
+          },
+          "coffee_order": {
+            "coffee": 3
+          },
+          "commute_departure": {
+            "work_departure_time": 2,
+            "departure_time": 1
+          },
+          "gym_routine": {
+            "yoga_saturday_morning": 6
+          },
+          "home_area": {
+            "home_address": 5,
+            "home_city": 5,
+            "home_location": 3,
+            "home_district": 1
+          },
+          "music_genre": {
+            "favorite_music": 2
+          },
+          "seat_heating": {
+            "seat_heat_below_freezing": 7,
+            "seat_heating_level_cold": 6,
+            "seat_heat_level_below_freezing": 1
+          }
+        }
+      },
+      "test_unseen": {
+        "n": 500,
+        "not_exact": 138,
+        "buckets": {
+          "spurious_call": 41,
+          "key_only": 38,
+          "value_wrong": 32,
+          "missed_call": 14,
+          "other_args": 13
+        },
+        "missed_by_slot": [
+          {
+            "slot": "driving_mode",
+            "count": 5,
+            "heldout": true
+          },
+          {
+            "slot": "ambient_light",
+            "count": 5,
+            "heldout": true
+          },
+          {
+            "slot": "partner_name",
+            "count": 3,
+            "heldout": true
+          },
+          {
+            "slot": "grocery_routine",
+            "count": 1,
+            "heldout": true
+          }
+        ],
+        "key_only_renames": {
+          "ambient_light": {
+            "interior_lights_color": 13,
+            "ambient_lighting": 6,
+            "ambient_lighting_color": 2,
+            "ambient_lighting_favourite": 2,
+            "ambient_lighting_fav": 1
+          },
+          "driving_mode": {
+            "default_drive_mode": 2
+          },
+          "grocery_routine": {
+            "grocery_run": 8,
+            "groceries": 2,
+            "groceries_day": 1,
+            "grocery_shopping": 1
+          }
+        }
+      }
+    },
+    "grpo0seed2-pc": {
+      "test": {
+        "n": 1000,
+        "not_exact": 316,
+        "buckets": {
+          "spurious_call": 141,
+          "value_wrong": 104,
+          "key_only": 39,
+          "other_args": 17,
+          "missed_call": 14,
+          "wrong_tool": 1
+        },
+        "missed_by_slot": [
+          {
+            "slot": "home_area",
+            "count": 5,
+            "heldout": false
+          },
+          {
+            "slot": "pet",
+            "count": 4,
+            "heldout": false
+          },
+          {
+            "slot": "workplace",
+            "count": 3,
+            "heldout": false
+          },
+          {
+            "slot": "route_avoid",
+            "count": 1,
+            "heldout": false
+          },
+          {
+            "slot": "cabin_temperature",
+            "count": 1,
+            "heldout": false
+          }
+        ],
+        "key_only_renames": {
+          "charging_network": {
+            "charging_station_preference": 3,
+            "charge_point_network": 1
+          },
+          "coffee_order": {
+            "coffee_preference": 2
+          },
+          "commute_departure": {
+            "commute_start_time": 4,
+            "work_departure_time": 1
+          },
+          "home_area": {
+            "home_city": 1
+          },
+          "music_genre": {
+            "music_favorite": 1,
+            "favorite_music": 1
+          },
+          "seat_heating": {
+            "seat_heat_below_freezing": 10,
+            "seat_heating_cold": 7,
+            "seat_heating_cold_out": 5,
+            "seat_heat_level_below_freezing": 2,
+            "seat_heating_cold_level": 1
+          }
+        }
+      },
+      "test_unseen": {
+        "n": 500,
+        "not_exact": 172,
+        "buckets": {
+          "spurious_call": 74,
+          "key_only": 41,
+          "other_args": 32,
+          "wrong_tool": 13,
+          "value_wrong": 10,
+          "missed_call": 2
+        },
+        "missed_by_slot": [
+          {
+            "slot": "ambient_light",
+            "count": 2,
+            "heldout": true
+          }
+        ],
+        "key_only_renames": {
+          "ambient_light": {
+            "interior_lights_color": 18,
+            "ambient_lighting_color": 7,
+            "ambient_lighting": 3
+          },
+          "driving_mode": {
+            "drive_mode": 5,
+            "drive_mode_default": 2,
+            "driving_mode_default": 1
+          },
+          "grocery_routine": {
+            "grocery_run": 4,
+            "groceries": 1
+          }
+        }
+      }
+    },
+    "grpo0sseed1-pc": {
+      "test": {
+        "n": 1000,
+        "not_exact": 316,
+        "buckets": {
+          "value_wrong": 108,
+          "spurious_call": 105,
+          "key_only": 44,
+          "missed_call": 38,
+          "other_args": 19,
+          "wrong_tool": 2
+        },
+        "missed_by_slot": [
+          {
+            "slot": "home_area",
+            "count": 6,
+            "heldout": false
+          },
+          {
+            "slot": "pet",
+            "count": 6,
+            "heldout": false
+          },
+          {
+            "slot": "music_genre",
+            "count": 5,
+            "heldout": false
+          },
+          {
+            "slot": "workplace",
+            "count": 4,
+            "heldout": false
+          },
+          {
+            "slot": "child_activity",
+            "count": 3,
+            "heldout": false
+          },
+          {
+            "slot": "cabin_temperature",
+            "count": 3,
+            "heldout": false
+          },
+          {
+            "slot": "coffee_order",
+            "count": 2,
+            "heldout": false
+          },
+          {
+            "slot": "route_avoid",
+            "count": 2,
+            "heldout": false
+          },
+          {
+            "slot": "gym_routine",
+            "count": 2,
+            "heldout": false
+          },
+          {
+            "slot": "commute_departure",
+            "count": 2,
+            "heldout": false
+          },
+          {
+            "slot": "seat_heating",
+            "count": 2,
+            "heldout": false
+          },
+          {
+            "slot": "charging_network",
+            "count": 1,
+            "heldout": false
+          }
+        ],
+        "key_only_renames": {
+          "cabin_temperature": {
+            "cabin_temperature_preference": 1
+          },
+          "coffee_order": {
+            "coffee_preference": 2,
+            "usual_coffee": 1
+          },
+          "gym_routine": {
+            "yoga_saturday_morning": 5
+          },
+          "home_area": {
+            "home_address": 3,
+            "home_district": 2,
+            "home_city": 2
+          },
+          "music_genre": {
+            "music_preference": 2,
+            "favorite_music": 2
+          },
+          "seat_heating": {
+            "seat_heating_cold_level": 7,
+            "seat_heat_level_below_freezing": 6,
+            "seat_heat_below_freezing": 6,
+            "seat_heating_level_cold": 5
+          }
+        }
+      },
+      "test_unseen": {
+        "n": 500,
+        "not_exact": 183,
+        "buckets": {
+          "spurious_call": 59,
+          "key_only": 50,
+          "value_wrong": 29,
+          "missed_call": 21,
+          "other_args": 20,
+          "wrong_tool": 4
+        },
+        "missed_by_slot": [
+          {
+            "slot": "partner_name",
+            "count": 9,
+            "heldout": true
+          },
+          {
+            "slot": "ambient_light",
+            "count": 8,
+            "heldout": true
+          },
+          {
+            "slot": "grocery_routine",
+            "count": 3,
+            "heldout": true
+          },
+          {
+            "slot": "driving_mode",
+            "count": 1,
+            "heldout": true
+          }
+        ],
+        "key_only_renames": {
+          "ambient_light": {
+            "interior_lights_color": 18,
+            "ambient_lighting_color": 9,
+            "ambient_lighting": 2
+          },
+          "driving_mode": {
+            "default_driving_mode": 5,
+            "default_drive_mode": 3,
+            "driving_mode_default": 1,
+            "daily_driving_mode": 1
+          },
+          "grocery_routine": {
+            "grocery_run": 7,
+            "grocery_shopping": 2,
+            "groceries": 2
+          }
+        }
+      }
+    },
+    "grpo0su-pc": {
+      "test": {
+        "n": 1000,
+        "not_exact": 301,
+        "buckets": {
+          "value_wrong": 108,
+          "missed_call": 90,
+          "spurious_call": 55,
+          "key_only": 37,
+          "other_args": 10,
+          "wrong_tool": 1
+        },
+        "missed_by_slot": [
+          {
+            "slot": "pet",
+            "count": 15,
+            "heldout": false
+          },
+          {
+            "slot": "home_area",
+            "count": 14,
+            "heldout": false
+          },
+          {
+            "slot": "gym_routine",
+            "count": 10,
+            "heldout": false
+          },
+          {
+            "slot": "workplace",
+            "count": 8,
+            "heldout": false
+          },
+          {
+            "slot": "coffee_order",
+            "count": 8,
+            "heldout": false
+          },
+          {
+            "slot": "music_genre",
+            "count": 8,
+            "heldout": false
+          },
+          {
+            "slot": "cabin_temperature",
+            "count": 7,
+            "heldout": false
+          },
+          {
+            "slot": "commute_departure",
+            "count": 6,
+            "heldout": false
+          },
+          {
+            "slot": "child_activity",
+            "count": 6,
+            "heldout": false
+          },
+          {
+            "slot": "seat_heating",
+            "count": 3,
+            "heldout": false
+          },
+          {
+            "slot": "route_avoid",
+            "count": 3,
+            "heldout": false
+          },
+          {
+            "slot": "charging_network",
+            "count": 2,
+            "heldout": false
+          }
+        ],
+        "key_only_renames": {
+          "cabin_temperature": {
+            "cabin_temperature_preference": 3
+          },
+          "coffee_order": {
+            "coffee_preference": 3
+          },
+          "gym_routine": {
+            "yoga_saturday_morning": 3
+          },
+          "home_area": {
+            "home_address": 1
+          },
+          "music_genre": {
+            "music_preference": 2,
+            "favorite_music": 2
+          },
+          "seat_heating": {
+            "seat_heating_level_cold": 11,
+            "seat_heat_below_freezing": 8,
+            "seat_heating_cold_level": 2,
+            "seat_heat_level_below_freezing": 1,
+            "seat_heat_level_cold": 1
+          }
+        }
+      },
+      "test_unseen": {
+        "n": 500,
+        "not_exact": 171,
+        "buckets": {
+          "key_only": 45,
+          "missed_call": 43,
+          "spurious_call": 32,
+          "value_wrong": 25,
+          "other_args": 23,
+          "wrong_tool": 3
+        },
+        "missed_by_slot": [
+          {
+            "slot": "partner_name",
+            "count": 17,
+            "heldout": true
+          },
+          {
+            "slot": "ambient_light",
+            "count": 11,
+            "heldout": true
+          },
+          {
+            "slot": "grocery_routine",
+            "count": 9,
+            "heldout": true
+          },
+          {
+            "slot": "driving_mode",
+            "count": 6,
+            "heldout": true
+          }
+        ],
+        "key_only_renames": {
+          "ambient_light": {
+            "interior_lights_color": 18,
+            "ambient_lighting_color": 7,
+            "ambient_lighting": 2,
+            "ambient_lighting_favorite": 1,
+            "ambient_lighting_fav": 1
+          },
+          "driving_mode": {
+            "default_driving_mode": 5,
+            "default_drive_mode": 4,
+            "daily_driving_mode": 3,
+            "drive_mode_default": 1
+          },
+          "grocery_routine": {
+            "grocery_run": 3
+          }
+        }
+      }
+    },
+    "grpo0suseed1-pc": {
+      "test": {
+        "n": 1000,
+        "not_exact": 259,
+        "buckets": {
+          "missed_call": 129,
+          "value_wrong": 55,
+          "spurious_call": 39,
+          "key_only": 31,
+          "other_args": 5
+        },
+        "missed_by_slot": [
+          {
+            "slot": "home_area",
+            "count": 20,
+            "heldout": false
+          },
+          {
+            "slot": "workplace",
+            "count": 18,
+            "heldout": false
+          },
+          {
+            "slot": "pet",
+            "count": 16,
+            "heldout": false
+          },
+          {
+            "slot": "child_activity",
+            "count": 16,
+            "heldout": false
+          },
+          {
+            "slot": "gym_routine",
+            "count": 13,
+            "heldout": false
+          },
+          {
+            "slot": "commute_departure",
+            "count": 12,
+            "heldout": false
+          },
+          {
+            "slot": "charging_network",
+            "count": 8,
+            "heldout": false
+          },
+          {
+            "slot": "music_genre",
+            "count": 8,
+            "heldout": false
+          },
+          {
+            "slot": "cabin_temperature",
+            "count": 7,
+            "heldout": false
+          },
+          {
+            "slot": "coffee_order",
+            "count": 6,
+            "heldout": false
+          },
+          {
+            "slot": "seat_heating",
+            "count": 3,
+            "heldout": false
+          },
+          {
+            "slot": "route_avoid",
+            "count": 2,
+            "heldout": false
+          }
+        ],
+        "key_only_renames": {
+          "cabin_temperature": {
+            "cabin_temperature_preference": 1
+          },
+          "charging_network": {
+            "charging_station": 1
+          },
+          "coffee_order": {
+            "coffee_preference": 1
+          },
+          "home_area": {
+            "home_location": 1
+          },
+          "music_genre": {
+            "favorite_music": 1
+          },
+          "route_avoid": {
+            "avoid_transport": 1
+          },
+          "seat_heating": {
+            "seat_heat_below_freezing": 10,
+            "seat_heating_level_cold": 8,
+            "seat_heating_cold_level": 5,
+            "seat_heat_level_below_freezing": 2
+          }
+        }
+      },
+      "test_unseen": {
+        "n": 500,
+        "not_exact": 140,
+        "buckets": {
+          "missed_call": 56,
+          "key_only": 30,
+          "other_args": 22,
+          "spurious_call": 22,
+          "value_wrong": 7,
+          "wrong_tool": 3
+        },
+        "missed_by_slot": [
+          {
+            "slot": "partner_name",
+            "count": 22,
+            "heldout": true
+          },
+          {
+            "slot": "ambient_light",
+            "count": 17,
+            "heldout": true
+          },
+          {
+            "slot": "grocery_routine",
+            "count": 14,
+            "heldout": true
+          },
+          {
+            "slot": "driving_mode",
+            "count": 3,
+            "heldout": true
+          }
+        ],
+        "key_only_renames": {
+          "ambient_light": {
+            "interior_lights_color": 14,
+            "ambient_lighting_color": 4,
+            "interior_light_color": 1,
+            "ambient_lighting": 1
+          },
+          "driving_mode": {
+            "driving_mode_daily": 4,
+            "default_driving_mode": 2,
+            "drive_mode_default": 1,
+            "daily_driving_mode": 1
+          },
+          "grocery_routine": {
+            "grocery_run": 2
+          }
+        }
+      }
+    },
+    "qlora-bf16": {
+      "test": {
+        "n": 1000,
+        "not_exact": 0,
+        "buckets": {},
+        "missed_by_slot": [],
+        "key_only_renames": {}
+      },
+      "test_unseen": {
+        "n": 500,
+        "not_exact": 66,
+        "buckets": {
+          "key_only": 62,
+          "value_wrong": 2,
+          "wrong_tool": 1,
+          "other_args": 1
+        },
+        "missed_by_slot": [],
+        "key_only_renames": {
+          "ambient_light": {
+            "interior_lights": 16,
+            "lighting": 6,
+            "ambient_lighting": 3,
+            "interior_lighting": 2,
+            "lighting_color": 2
+          },
+          "driving_mode": {
+            "drive_mode": 4
+          },
+          "grocery_routine": {
+            "grocery_shopping": 7,
+            "grocery_run": 6,
+            "grocery_departure": 1
+          },
+          "partner_name": {
+            "partner": 15
+          }
+        }
+      }
+    },
+    "sft-bf16": {
+      "test": {
+        "n": 1000,
+        "not_exact": 0,
+        "buckets": {},
+        "missed_by_slot": [],
+        "key_only_renames": {}
+      },
+      "test_unseen": {
+        "n": 500,
+        "not_exact": 67,
+        "buckets": {
+          "key_only": 52,
+          "missed_call": 9,
+          "value_wrong": 6
+        },
+        "missed_by_slot": [
+          {
+            "slot": "partner_name",
+            "count": 9,
+            "heldout": true
+          }
+        ],
+        "key_only_renames": {
+          "ambient_light": {
+            "interior_light_color": 8,
+            "interior_lighting": 8,
+            "lighting_color": 5,
+            "lighting": 4,
+            "lighting_theme": 1,
+            "lighting_preference": 1,
+            "interior_lights": 1,
+            "ambient_lighting": 1
+          },
+          "driving_mode": {
+            "drive_mode": 4
+          },
+          "grocery_routine": {
+            "grocery_shopping": 7,
+            "grocery_run": 4,
+            "grocery_departure": 1
+          },
+          "partner_name": {
+            "partner": 7
+          }
+        }
+      }
+    },
     "sft150-bf16": {
       "test": {
         "n": 1000,
@@ -642,6 +1966,513 @@
           "driving_mode": 3,
           "(already_known)": 2
         }
+      }
+    }
+  },
+  "method_flips": {
+    "qlora-bf16": {
+      "test": {
+        "vs": "sft-bf16",
+        "fixed": 0,
+        "broken": 0,
+        "fixed_by_slot": {},
+        "broken_by_slot": {}
+      },
+      "test_unseen": {
+        "vs": "sft-bf16",
+        "fixed": 9,
+        "broken": 1,
+        "fixed_by_slot": {
+          "partner_name": 9
+        },
+        "broken_by_slot": {
+          "grocery_routine": 1
+        }
+      }
+    },
+    "grpo0-bf16": {
+      "test": {
+        "vs": "dpo0-bf16",
+        "fixed": 42,
+        "broken": 89,
+        "fixed_by_slot": {
+          "(already_known)": 13,
+          "(passenger)": 9,
+          "(event_request)": 6,
+          "(chat)": 4,
+          "(transient)": 3,
+          "music_genre": 2,
+          "seat_heating": 1,
+          "(hypothetical)": 1,
+          "pet": 1,
+          "workplace": 1,
+          "cabin_temperature": 1
+        },
+        "broken_by_slot": {
+          "(transient)": 25,
+          "(sensitive)": 11,
+          "(passenger)": 9,
+          "workplace": 6,
+          "(hypothetical)": 5,
+          "child_activity": 5,
+          "(already_known)": 4,
+          "gym_routine": 4,
+          "home_area": 4,
+          "seat_heating": 3,
+          "music_genre": 3,
+          "coffee_order": 3,
+          "pet": 3,
+          "cabin_temperature": 2,
+          "(vehicle)": 1,
+          "charging_network": 1
+        }
+      },
+      "test_unseen": {
+        "vs": "dpo0-bf16",
+        "fixed": 32,
+        "broken": 45,
+        "fixed_by_slot": {
+          "(passenger)": 7,
+          "(already_known)": 6,
+          "(transient)": 5,
+          "(event_request)": 4,
+          "driving_mode": 4,
+          "(chat)": 3,
+          "grocery_routine": 1,
+          "partner_name": 1,
+          "(hypothetical)": 1
+        },
+        "broken_by_slot": {
+          "grocery_routine": 9,
+          "(hypothetical)": 8,
+          "(transient)": 6,
+          "partner_name": 6,
+          "ambient_light": 6,
+          "(passenger)": 6,
+          "(sensitive)": 3,
+          "driving_mode": 1
+        }
+      }
+    },
+    "sft-bf16": {
+      "test": {
+        "vs": "sft150-bf16",
+        "fixed": 0,
+        "broken": 0,
+        "fixed_by_slot": {},
+        "broken_by_slot": {}
+      },
+      "test_unseen": {
+        "vs": "sft150-bf16",
+        "fixed": 6,
+        "broken": 3,
+        "fixed_by_slot": {
+          "partner_name": 4,
+          "grocery_routine": 2
+        },
+        "broken_by_slot": {
+          "partner_name": 3
+        }
+      }
+    },
+    "grpo0s-pc": {
+      "test": {
+        "vs": "grpo0-pc",
+        "fixed": 60,
+        "broken": 86,
+        "fixed_by_slot": {
+          "(transient)": 17,
+          "(already_known)": 6,
+          "child_activity": 5,
+          "workplace": 4,
+          "(sensitive)": 4,
+          "coffee_order": 4,
+          "(hypothetical)": 3,
+          "home_area": 3,
+          "music_genre": 3,
+          "gym_routine": 3,
+          "(passenger)": 2,
+          "seat_heating": 2,
+          "cabin_temperature": 1,
+          "(event_request)": 1,
+          "charging_network": 1,
+          "pet": 1
+        },
+        "broken_by_slot": {
+          "(sensitive)": 31,
+          "(passenger)": 21,
+          "(transient)": 16,
+          "(hypothetical)": 5,
+          "(already_known)": 4,
+          "pet": 3,
+          "home_area": 2,
+          "route_avoid": 1,
+          "workplace": 1,
+          "gym_routine": 1,
+          "cabin_temperature": 1
+        }
+      },
+      "test_unseen": {
+        "vs": "grpo0-pc",
+        "fixed": 29,
+        "broken": 44,
+        "fixed_by_slot": {
+          "grocery_routine": 11,
+          "ambient_light": 7,
+          "partner_name": 5,
+          "(hypothetical)": 3,
+          "driving_mode": 2,
+          "(transient)": 1
+        },
+        "broken_by_slot": {
+          "(passenger)": 16,
+          "(transient)": 9,
+          "(already_known)": 7,
+          "(sensitive)": 6,
+          "driving_mode": 4,
+          "(hypothetical)": 2
+        }
+      }
+    },
+    "grpo0su-pc": {
+      "test": {
+        "vs": "grpo0-pc",
+        "fixed": 73,
+        "broken": 83,
+        "fixed_by_slot": {
+          "(transient)": 25,
+          "(sensitive)": 14,
+          "(hypothetical)": 11,
+          "(passenger)": 10,
+          "(already_known)": 5,
+          "child_activity": 3,
+          "(event_request)": 1,
+          "workplace": 1,
+          "cabin_temperature": 1,
+          "coffee_order": 1,
+          "gym_routine": 1
+        },
+        "broken_by_slot": {
+          "home_area": 11,
+          "pet": 11,
+          "gym_routine": 8,
+          "cabin_temperature": 6,
+          "(already_known)": 6,
+          "commute_departure": 6,
+          "coffee_order": 5,
+          "music_genre": 5,
+          "child_activity": 5,
+          "(transient)": 4,
+          "(passenger)": 4,
+          "(hypothetical)": 3,
+          "workplace": 3,
+          "route_avoid": 3,
+          "(sensitive)": 1,
+          "charging_network": 1,
+          "seat_heating": 1
+        }
+      },
+      "test_unseen": {
+        "vs": "grpo0-pc",
+        "fixed": 32,
+        "broken": 42,
+        "fixed_by_slot": {
+          "(passenger)": 9,
+          "(hypothetical)": 7,
+          "grocery_routine": 6,
+          "(sensitive)": 3,
+          "(transient)": 3,
+          "ambient_light": 2,
+          "partner_name": 1,
+          "driving_mode": 1
+        },
+        "broken_by_slot": {
+          "partner_name": 10,
+          "(already_known)": 9,
+          "grocery_routine": 6,
+          "ambient_light": 6,
+          "driving_mode": 5,
+          "(passenger)": 3,
+          "(transient)": 2,
+          "(hypothetical)": 1
+        }
+      }
+    },
+    "grpo0seed1-pc": {
+      "test": {
+        "vs": "grpo0-pc",
+        "fixed": 83,
+        "broken": 74,
+        "fixed_by_slot": {
+          "(transient)": 17,
+          "(passenger)": 15,
+          "(sensitive)": 12,
+          "(already_known)": 7,
+          "(hypothetical)": 7,
+          "workplace": 6,
+          "music_genre": 3,
+          "coffee_order": 3,
+          "cabin_temperature": 2,
+          "home_area": 2,
+          "child_activity": 2,
+          "seat_heating": 2,
+          "gym_routine": 2,
+          "(event_request)": 1,
+          "charging_network": 1,
+          "pet": 1
+        },
+        "broken_by_slot": {
+          "child_activity": 15,
+          "(chat)": 12,
+          "pet": 7,
+          "seat_heating": 7,
+          "(transient)": 6,
+          "(event_request)": 5,
+          "workplace": 4,
+          "(passenger)": 4,
+          "cabin_temperature": 4,
+          "home_area": 2,
+          "(hypothetical)": 2,
+          "route_avoid": 2,
+          "charging_network": 1,
+          "commute_departure": 1,
+          "gym_routine": 1,
+          "(sensitive)": 1
+        }
+      },
+      "test_unseen": {
+        "vs": "grpo0-pc",
+        "fixed": 46,
+        "broken": 33,
+        "fixed_by_slot": {
+          "grocery_routine": 12,
+          "(passenger)": 10,
+          "partner_name": 8,
+          "(hypothetical)": 4,
+          "ambient_light": 4,
+          "(sensitive)": 3,
+          "(transient)": 3,
+          "driving_mode": 2
+        },
+        "broken_by_slot": {
+          "(chat)": 7,
+          "(passenger)": 6,
+          "driving_mode": 5,
+          "(transient)": 5,
+          "partner_name": 3,
+          "ambient_light": 2,
+          "(event_request)": 2,
+          "(already_known)": 1,
+          "grocery_routine": 1,
+          "(hypothetical)": 1
+        }
+      }
+    },
+    "grpo0seed2-pc": {
+      "test": {
+        "vs": "grpo0-pc",
+        "fixed": 53,
+        "broken": 73,
+        "fixed_by_slot": {
+          "(transient)": 14,
+          "(passenger)": 6,
+          "child_activity": 5,
+          "(hypothetical)": 4,
+          "coffee_order": 4,
+          "music_genre": 3,
+          "workplace": 3,
+          "gym_routine": 3,
+          "(already_known)": 2,
+          "home_area": 2,
+          "pet": 2,
+          "seat_heating": 2,
+          "cabin_temperature": 1,
+          "(event_request)": 1,
+          "charging_network": 1
+        },
+        "broken_by_slot": {
+          "(sensitive)": 33,
+          "(passenger)": 15,
+          "(transient)": 14,
+          "home_area": 4,
+          "(hypothetical)": 2,
+          "pet": 2,
+          "route_avoid": 1,
+          "(already_known)": 1,
+          "child_activity": 1
+        }
+      },
+      "test_unseen": {
+        "vs": "grpo0-pc",
+        "fixed": 27,
+        "broken": 48,
+        "fixed_by_slot": {
+          "partner_name": 8,
+          "grocery_routine": 6,
+          "ambient_light": 6,
+          "(hypothetical)": 4,
+          "driving_mode": 2,
+          "(transient)": 1
+        },
+        "broken_by_slot": {
+          "(sensitive)": 14,
+          "(passenger)": 13,
+          "grocery_routine": 7,
+          "(transient)": 7,
+          "(already_known)": 4,
+          "(hypothetical)": 2,
+          "ambient_light": 1
+        }
+      }
+    },
+    "grpo0sseed1-pc": {
+      "test": {
+        "vs": "grpo0s-pc",
+        "fixed": 70,
+        "broken": 53,
+        "fixed_by_slot": {
+          "(sensitive)": 30,
+          "(transient)": 18,
+          "(passenger)": 7,
+          "(hypothetical)": 5,
+          "(already_known)": 4,
+          "cabin_temperature": 2,
+          "pet": 2,
+          "route_avoid": 1,
+          "workplace": 1
+        },
+        "broken_by_slot": {
+          "(transient)": 8,
+          "child_activity": 5,
+          "(sensitive)": 5,
+          "music_genre": 5,
+          "(passenger)": 4,
+          "home_area": 4,
+          "cabin_temperature": 3,
+          "(already_known)": 2,
+          "(hypothetical)": 2,
+          "coffee_order": 2,
+          "route_avoid": 2,
+          "workplace": 2,
+          "pet": 2,
+          "commute_departure": 2,
+          "seat_heating": 2,
+          "(event_request)": 1,
+          "gym_routine": 1,
+          "charging_network": 1
+        }
+      },
+      "test_unseen": {
+        "vs": "grpo0s-pc",
+        "fixed": 29,
+        "broken": 30,
+        "fixed_by_slot": {
+          "(sensitive)": 8,
+          "(transient)": 6,
+          "(already_known)": 5,
+          "driving_mode": 4,
+          "(hypothetical)": 4,
+          "(passenger)": 2
+        },
+        "broken_by_slot": {
+          "ambient_light": 10,
+          "partner_name": 6,
+          "(transient)": 4,
+          "grocery_routine": 4,
+          "(passenger)": 2,
+          "(hypothetical)": 1,
+          "(already_known)": 1,
+          "(sensitive)": 1,
+          "driving_mode": 1
+        }
+      }
+    },
+    "grpo0suseed1-pc": {
+      "test": {
+        "vs": "grpo0su-pc",
+        "fixed": 67,
+        "broken": 89,
+        "fixed_by_slot": {
+          "(passenger)": 13,
+          "(hypothetical)": 11,
+          "(transient)": 9,
+          "gym_routine": 5,
+          "cabin_temperature": 4,
+          "commute_departure": 4,
+          "(already_known)": 3,
+          "coffee_order": 3,
+          "music_genre": 3,
+          "route_avoid": 3,
+          "home_area": 3,
+          "(sensitive)": 2,
+          "child_activity": 2,
+          "workplace": 1,
+          "pet": 1
+        },
+        "broken_by_slot": {
+          "child_activity": 11,
+          "workplace": 11,
+          "commute_departure": 10,
+          "home_area": 9,
+          "gym_routine": 8,
+          "charging_network": 6,
+          "(sensitive)": 6,
+          "(passenger)": 5,
+          "(transient)": 5,
+          "cabin_temperature": 4,
+          "music_genre": 3,
+          "(already_known)": 3,
+          "route_avoid": 2,
+          "pet": 2,
+          "(event_request)": 2,
+          "(hypothetical)": 1,
+          "coffee_order": 1
+        }
+      },
+      "test_unseen": {
+        "vs": "grpo0su-pc",
+        "fixed": 37,
+        "broken": 40,
+        "fixed_by_slot": {
+          "(hypothetical)": 8,
+          "(passenger)": 5,
+          "(transient)": 5,
+          "(already_known)": 4,
+          "grocery_routine": 4,
+          "partner_name": 4,
+          "driving_mode": 4,
+          "ambient_light": 3
+        },
+        "broken_by_slot": {
+          "ambient_light": 9,
+          "grocery_routine": 9,
+          "partner_name": 9,
+          "(event_request)": 3,
+          "(transient)": 3,
+          "(passenger)": 3,
+          "(chat)": 1,
+          "(already_known)": 1,
+          "driving_mode": 1,
+          "(hypothetical)": 1
+        }
+      }
+    }
+  },
+  "backend_agreement": {
+    "grpo0-pc": {
+      "test": {
+        "vs": "grpo0-bf16",
+        "n": 1000,
+        "same_action": 0.964,
+        "same_calls": 0.887,
+        "identical_text": 0.36
+      },
+      "test_unseen": {
+        "vs": "grpo0-bf16",
+        "n": 500,
+        "same_action": 0.962,
+        "same_calls": 0.922,
+        "identical_text": 0.338
       }
     }
   }

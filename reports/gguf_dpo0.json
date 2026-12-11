@@ -1,0 +1,9 @@
+{
+  "name": "dpo0",
+  "adapter": "models/adapters/dpo0",
+  "base_adapter": null,
+  "llama_cpp": "v0.9.0",
+  "file_mb": {
+    "BF16": 3306.0
+  }
+}

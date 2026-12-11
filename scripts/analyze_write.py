@@ -10,8 +10,8 @@ Reads the cached predictions in data/preds and writes reports/write_errors.json:
       other_args     anything else (category, memory id, search query)
     plus the memory slot each missed call belongs to (and whether that slot is held out of training)
     and, for key_only, which key names the model used instead of the gold one;
-  * for every quantised file NAME-q* with a NAME-bf16 sibling: the turns whose action correctness
-    differs from BF16, split into fixed and broken, with their slots.
+  * for every quantised file NAME-q* with a NAME-bf16 sibling, and for the METHOD_PAIRS of training methods:
+    the turns whose action correctness differs from the reference, split into fixed and broken, with their slots.
 """
 
 from __future__ import annotations
@@ -30,6 +30,12 @@ from lfm3mem.eval import metrics as M  # noqa: E402
 
 PRED_DIR = ROOT / "data/preds"
 SPLITS = ("test", "test_unseen")
+# training methods compared turn by turn (variant, reference)
+METHOD_PAIRS = (("qlora-bf16", "sft-bf16"), ("grpo0-bf16", "dpo0-bf16"), ("sft-bf16", "sft150-bf16"),
+                ("grpo0s-pc", "grpo0-pc"), ("grpo0su-pc", "grpo0-pc"), ("grpo0seed1-pc", "grpo0-pc"),
+                ("grpo0seed2-pc", "grpo0-pc"), ("grpo0sseed1-pc", "grpo0s-pc"), ("grpo0suseed1-pc", "grpo0su-pc"))
+# the same adapter scored on two backends: transformers on the PC (NAME-pc) vs llama.cpp on the Mac (NAME-bf16)
+BACKEND_PAIRS = (("grpo0-pc", "grpo0-bf16"),)
 
 
 def _topic(s: str) -> str:
@@ -110,6 +116,39 @@ def main() -> None:
             "missed_by_slot": [{"slot": k, "count": v, "heldout": is_heldout(k)} for k, v in missed.most_common()],
             "key_only_renames": {k: dict(v.most_common()) for k, v in sorted(renamed.items())},
         }
+
+    def flips(rows: dict, ref: dict, split: str) -> tuple[Counter, Counter]:
+        fixed: Counter = Counter()
+        broken: Counter = Counter()
+        for i, r in recs[split].items():
+            a = M.score_write(r["gold_calls"], ref[i]["calls"], r["sensitive"])["action_correct"]
+            q = M.score_write(r["gold_calls"], rows[i]["calls"], r["sensitive"])["action_correct"]
+            if q > a:
+                fixed[slot_of(r)] += 1
+            elif q < a:
+                broken[slot_of(r)] += 1
+        return fixed, broken
+
+    report["method_flips"] = {}
+    for variant, refname in METHOD_PAIRS:
+        for split in SPLITS:
+            if (variant, split) in preds and (refname, split) in preds:
+                fx, br = flips(preds[(variant, split)], preds[(refname, split)], split)
+                report["method_flips"].setdefault(variant, {})[split] = {
+                    "vs": refname, "fixed": sum(fx.values()), "broken": sum(br.values()),
+                    "fixed_by_slot": dict(fx.most_common()), "broken_by_slot": dict(br.most_common())}
+
+    report["backend_agreement"] = {}
+    for variant, refname in BACKEND_PAIRS:
+        for split in SPLITS:
+            if (variant, split) in preds and (refname, split) in preds:
+                a, b = preds[(variant, split)], preds[(refname, split)]
+                ids = list(recs[split])
+                report["backend_agreement"].setdefault(variant, {})[split] = {
+                    "vs": refname, "n": len(ids),
+                    "same_action": sum(M.action(a[i]["calls"]) == M.action(b[i]["calls"]) for i in ids) / len(ids),
+                    "same_calls": sum(a[i]["calls"] == b[i]["calls"] for i in ids) / len(ids),
+                    "identical_text": sum(a[i]["text"] == b[i]["text"] for i in ids) / len(ids)}
 
     for (variant, split), rows in sorted(preds.items()):
         stem, _, quant = variant.rpartition("-")

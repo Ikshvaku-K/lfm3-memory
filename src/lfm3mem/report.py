@@ -8,14 +8,36 @@ only called a win when its 95% CI excludes zero).
 
 from __future__ import annotations
 
+import itertools
 import json
+import math
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 R = ROOT / "reports"
 
-FT, ZS = "sft150-bf16", "zeroshot-bf16"  # fine-tuned and zero-shot memory writers (BF16 GGUF)
+ZS = "zeroshot-bf16"  # zero-shot memory writer (BF16 GGUF)
+QB = "sft150-bf16"  # the SFT model whose quantised files were evaluated
+# training runs in display order: (report name, write variant, short label, what the model learns from)
+RUNS = [("sft150", "sft150-bf16", "SFT, Mac (checkpoint-150)", "gold answers"),
+        ("sft", "sft-bf16", "SFT", "gold answers"),
+        ("qlora", "qlora-bf16", "QLoRA SFT", "gold answers, 4-bit base"),
+        ("dpo0", "dpo0-bf16", "DPO from zero-shot", "gold answer vs its own mistake"),
+        ("grpo0", "grpo0-bf16", "GRPO from zero-shot", "a reward only, no answers"),
+        ("grpo0seed1", "grpo0seed1-pc", "GRPO, second seed", "a reward only (as GRPO, seed 1)"),
+        ("grpo0seed2", "grpo0seed2-pc", "GRPO, third seed", "a reward only (as GRPO, seed 2)"),
+        ("grpo0s", "grpo0s-pc", "GRPO + leak penalty", "a reward that punishes storing sensitive data"),
+        ("grpo0sseed1", "grpo0sseed1-pc", "GRPO + leak penalty, second seed", "as GRPO + leak penalty, seed 1"),
+        ("grpo0su", "grpo0su-pc", "GRPO + leak penalty, unscaled", "the same reward, advantages not divided by std"),
+        ("grpo0suseed1", "grpo0suseed1-pc", "GRPO + leak penalty, unscaled, second seed",
+         "as the unscaled penalty, seed 1")]
+PC_NOTE = "transformers bf16 on the RTX 3060 Ti, batches of 16, greedy"  # how NAME-pc variants were scored
+
+
+def ft_variant(variants: dict) -> str:
+    """The main fine-tuned writer: the full SFT run when it exists, else the Mac checkpoint."""
+    return "sft-bf16" if "sft-bf16" in variants else QB
 WRITE_COLS = ["action_accuracy", "exact_match", "store_precision", "store_recall", "over_store_rate",
               "sensitive_store_rate"]
 WRITE_HEAD = ["action acc.", "exact match", "store P", "store R", "over-store", "sensitive stored"]
@@ -115,35 +137,115 @@ def sec_gate() -> str | None:
     return "\n\n".join(parts)
 
 
-def sec_train() -> str | None:
-    t = _j("train_sft.json")
-    if not t:
+def _ends(curve: list[dict], key: str, k: int = 5) -> tuple[float, float] | None:
+    """Mean of `key` over the first and the last k log entries (single entries are noisy)."""
+    xs = [p[key] for p in curve if key in p]
+    if not xs:
         return None
-    lo = t["lora"]
-    curve = ", ".join(f"{p['step']}→{p['loss']:.4f}" for p in t["loss_curve"])
-    out = (f"LoRA SFT of `{t['model']}` with TRL on the Mac (PyTorch MPS, bf16): rank {lo['r']}, alpha {lo['alpha']}, "
-           f"dropout {lo['dropout']}, on {', '.join(f'`{x}`' for x in lo['targets'])}. {t['train_examples']} training "
-           f"turns, effective batch {t['effective_batch']}, learning rate {t['learning_rate']:g} ({t['lr_schedule']}), "
-           f"loss on the assistant turn only.\n\n"
-           f"The evaluated adapter is `{t['checkpoint'].split('/')[-1]}`: step {t['steps_done']} of "
-           f"{t['steps_planned']} planned ({t['epochs_done']} of {t['epochs_planned']} epochs). {t['note']}\n\n"
-           f"Training loss (step→loss): {curve}.")
-    s = _j("smoke_lora_mps.json")
-    if s:
-        tr = s["train"]
-        out += (f"\n\nSmoke test on the same Mac: {tr['median_seconds_per_step_after_warmup']} s per step at batch "
-                f"{tr['batch']} × {s['rendered_tokens_per_example']} tokens, peak {s['max_mps_driver_gb_at_step_end']} "
-                f"GB of MPS memory.")
+    return sum(xs[:k]) / len(xs[:k]), sum(xs[-k:]) / len(xs[-k:])
+
+
+def _run_row(name: str, label: str, signal: str, t: dict) -> list[str]:
+    if name == "sft150":
+        device, wall, mem = "Apple M4 Pro (MPS)", "interrupted", "—"
+    else:
+        device = t.get("device", "")
+        wall = f"{t['wall_seconds'] / 60:.0f} min" if "wall_seconds" in t else ""
+        mem = f"{t['peak_reserved_gb']} GB" if "peak_reserved_gb" in t else ""
+    if "loss_curve" in t:
+        size = f"{t['train_examples']} turns × {t['epochs_done']:g} epochs"
+        e = _ends(t["loss_curve"], "loss")
+        end = f"loss {e[0]:.3f} → {e[1]:.4f}" if e else ""
+    elif "prompts" in t:
+        e = _ends(t["curve"], "reward")
+        size = f"{t['prompts']} prompts × {t['num_generations']} samples"
+        end = f"mean reward {e[0]:.2f} → {e[1]:.2f}" if e else ""
+    else:
+        e = _ends(t["curve"], "rewards/accuracies")
+        size = f"{t['pairs']} pairs × 1 epoch"
+        end = f"pair accuracy {e[0]:.2f} → {e[1]:.2f}" if e else ""
+    return [label, signal, size, f"{t['steps_done']}/{t['steps_planned']}", device, wall, mem, end]
+
+
+def sec_train() -> str | None:
+    runs = [(n, lab, sig_, _j(f"train_{n}.json")) for n, _, lab, sig_ in RUNS]
+    runs = [r for r in runs if r[3]]
+    if not runs:
+        return None
+    out = table(["run", "learns from", "data", "steps", "device", "time", "peak GPU memory",
+                 "start → end (first / last 5 logs)"],
+                [_run_row(n, lab, sig_, t) for n, lab, sig_, t in runs])
+    main = next((t for n, _, _, t in runs if n == "sft"), None) or next(t for n, _, _, t in runs)
+    lo = main["lora"]
+    targets = ", ".join(f"`{x}`" for x in lo["targets"])
+    out += (f"\n\nSFT and QLoRA: LoRA rank {lo['r']}, alpha {lo['alpha']}, dropout {lo['dropout']}, on {targets}; "
+            f"effective batch {main['effective_batch']}, learning rate {main['learning_rate']:g} "
+            f"({main['lr_schedule']}), loss on the assistant turn only. QLoRA keeps the frozen base in 4-bit NF4 and "
+            f"trains the same LoRA in bf16; for export, its adapter is merged into the bf16 base.")
+    d, g = _j("train_dpo0.json"), _j("train_grpo0.json")
+    if d:
+        out += (f" DPO: sigmoid loss plus SFT loss on the chosen answer, beta {d['beta']}, learning rate "
+                f"{d['learning_rate']:g}, effective batch {d['effective_batch']}; the rejected answer in every pair is "
+                f"the zero-shot model's own wrong answer on a train prompt.")
+    if g:
+        out += (f" GRPO: LoRA rank {g['lora']['r']}, {g['num_generations']} samples per prompt at temperature "
+                f"{g['temperature']}, learning rate {g['learning_rate']:g}, no KL term; reward: {g['reward_rule']}.")
+        z, clip = _ends(g["curve"], "frac_reward_zero_std"), _ends(g["curve"], "completions/clipped_ratio")
+        if z:
+            out += (f" The share of prompt groups whose samples all got the same reward (and so carried no learning "
+                    f"signal) went from {z[0]:.0%} to {z[1]:.0%} over the run")
+            out += (f"; {clip[1]:.0%} of samples near the end hit the {g['max_completion_length']}-token cap."
+                    if clip else ".")
+    gs = _j("train_grpo0s.json")
+    if g and gs:
+        out += (f" GRPO with a leak penalty is the same run with one change to the reward: storing anything on a "
+                f"turn that holds sensitive data scores -{gs['sensitive_penalty']:g} instead of 0, so a leak is worse "
+                f"than every other mistake ({gs['sensitive_prompts']} of its {gs['prompts']} prompts are sensitive).")
+    gu = _j("train_grpo0su.json")
+    if gs and gu:
+        out += (f" GRPO with the leak penalty, unscaled, keeps that reward but sets "
+                f"`scale_rewards=\"{gu['scale_rewards']}\"`: an answer's advantage is its reward minus its group's "
+                "mean, without dividing by the group's spread.")
+    parts = []
+    for lab, names in (("plain GRPO", ("grpo0seed1", "grpo0seed2")), ("the leak penalty", ("grpo0sseed1",)),
+                       ("the unscaled leak penalty", ("grpo0suseed1",))):
+        seeds = [str(t["seed"]) for t in (_j(f"train_{n}.json") for n in names) if t]
+        if g and seeds:
+            parts.append(f"{lab} with seed{'s' if len(seeds) > 1 else ''} {_and(seeds)}")
+    if parts:
+        out += (f" To measure run-to-run variation, the GRPO recipes also ran on the same prompts with other seeds "
+                f"(the runs above use seed 0): {_and(parts)}.")
+    sft150 = next((t for n, _, _, t in runs if n == "sft150"), None)
+    if sft150 and sft150.get("note"):
+        out += f"\n\nThe Mac run: {sft150['note']}"
+    if main.get("loss_curve"):
+        out += "\n\nSFT training loss (step→loss): " + ", ".join(
+            f"{p['step']}→{p['loss']:.4f}" for p in main["loss_curve"][::4]) + "."
+    s, c = _j("smoke_lora_mps.json"), _j("smoke_cuda.json")
+    if s and c:
+        rows = [["Apple M4 Pro (MPS)", "LoRA bf16", str(s["train"]["batch"]),
+                 f"{s['train']['median_seconds_per_step_after_warmup'] / s['train']['batch']:.2f}",
+                 f"{s['max_mps_driver_gb_at_step_end']}"]]
+        for k, v in c["setups"].items():
+            if v.get("status") == "ok" and "seconds_per_example" in v:
+                rows.append([c["gpu"]["name"], "QLoRA nf4" if k.startswith("qlora") else "LoRA bf16", str(v["batch"]),
+                             f"{v['seconds_per_example']:.2f}", f"{v['peak_reserved_gb']}"])
+        out += ("\n\nTraining speed, measured before the runs (one LoRA step on real ~730-token rows; the GPU "
+                "set-ups use gradient checkpointing):\n\n" +
+                table(["hardware", "set-up", "batch", "s per example", "peak memory GB"], rows))
     return out
 
 
 def _comp_kind(comp: str) -> str | None:
-    """'quant' for NAME-q* minus NAME-bf16, 'finetune' for a BF16 variant minus zero-shot, else None."""
+    """'quant' for NAME-q* minus NAME-bf16, 'finetune' for a BF16 variant minus zero-shot, 'method' for one
+    trained BF16 variant minus another, else None (redundant comparisons)."""
     a, b = comp.split("-minus-")
     stem, _, quant = a.rpartition("-")
     if b == f"{stem}-bf16":
         return "quant"
-    return "finetune" if quant == "bf16" else None
+    if quant != "bf16":
+        return None
+    return "finetune" if b == ZS else "method"
 
 
 def sec_write() -> str | None:
@@ -152,7 +254,7 @@ def sec_write() -> str | None:
         return None
     rows = []
     for v, splits in d["variants"].items():
-        if v.endswith("-hf"):  # backend-agreement check, reported separately below
+        if v.endswith(("-hf", "-pc")):  # other backends, reported separately below
             continue
         for s, b in splits.items():
             rows.append([f"`{v}`", s, str(b["n"])] + [ci(b[c]) for c in WRITE_COLS] +
@@ -162,7 +264,8 @@ def sec_write() -> str | None:
     for k, v in d["paired"].items():
         split, comp, metric = k.split("/")
         comps.setdefault((comp, split), {})[metric] = v
-    for kind, title in (("finetune", "Fine-tuning effect (same turns, 95% CI over dialogues)"),
+    for kind, title in (("finetune", "Training effect against the zero-shot model (same turns, 95% CI over dialogues)"),
+                        ("method", "Training methods against each other"),
                         ("quant", "Quantization effect, each file against the same model's BF16 file")):
         prow = [[f"`{c.replace('-minus-', '` − `')}`", s] + [diff(m[x]) if x in m else "" for x in WRITE_COLS]
                 for (c, s), m in comps.items() if _comp_kind(c) == kind]
@@ -178,6 +281,15 @@ def sec_write() -> str | None:
                 "category and value under a different key name):\n\n" +
                 table(["model", "not exact", "missed call", "spurious call", "wrong tool", "key only", "wrong value",
                        "other"], erow))
+    pc = [[f"`{v}`", s, str(b["n"])] + [ci(b[c]) for c in WRITE_COLS]
+          for v, splits in d["variants"].items() if v.endswith("-pc") for s, b in splits.items()]
+    if pc:
+        prow = [[f"`{c.replace('-minus-', '` − `')}`", s] + [diff(m[x]) if x in m else "" for x in WRITE_COLS]
+                for (c, s), m in comps.items() if c.endswith("-pc") and c.split("-minus-")[1].endswith("-pc")]
+        out += (f"\n\nThe GRPO runs scored on the GPU PC ({PC_NOTE}), so they can be compared on one backend:"
+                f"\n\n" + table(["model", "split", "n", *WRITE_HEAD], pc))
+        if prow:
+            out += "\n\n" + table(["comparison", "split", *WRITE_HEAD], prow)
     agree = _j("hf_vs_llamacpp.json")
     if agree:
         out += (f"\n\nBackend check ({agree['note']}): same action {agree['same_action']:.2f}, same normalised "
@@ -199,6 +311,7 @@ def sec_ondevice() -> str | None:
 
 # ------------------------------------------------------------------------------------------ findings
 def _f_finetune(w: dict) -> str | None:
+    FT = ft_variant(w["variants"])
     if not (FT in w["variants"] and ZS in w["variants"]):
         return None
     zu, fu, ft = w["variants"][ZS]["test_unseen"], w["variants"][FT]["test_unseen"], w["variants"][FT]["test"]
@@ -214,8 +327,274 @@ def _f_finetune(w: dict) -> str | None:
             f"read.")
 
 
+def _f_methods(w: dict, e: dict | None = None) -> str | None:
+    v, p = w["variants"], w["paired"]
+    have = [(n, var, lab) for n, var, lab, _ in RUNS
+            if n != "sft150" and var.endswith("-bf16") and var in v and "test_unseen" in v[var]]
+    if len(have) < 2 or ZS not in v:
+        return None
+
+    def acc(var: str, split: str = "test_unseen") -> float:
+        return v[var][split]["action_accuracy"]["value"]
+
+    ranked = sorted(have, key=lambda x: acc(x[1]))
+    out = ("**Which training signal generalises?** On `test_unseen`, action accuracy is "
+           f"{acc(ZS):.3f} zero-shot, then " + ", ".join(f"{lab} {acc(var):.3f}" for _, var, lab in ranked) + ".")
+    gaps = [f"{lab} {acc(var, 'test') - acc(var):+.3f}" for _, var, lab in have if "test" in v[var]]
+    out += f" Seen-template `test` minus `test_unseen`: {', '.join(gaps)}."
+    gd = p.get("test_unseen/grpo0-bf16-minus-dpo0-bf16/action_accuracy")
+    if gd:
+        out += f" GRPO minus DPO: {diff(gd)}."
+    sens = {lab: v[var]["test_unseen"]["sensitive_store_rate"]["value"] for _, var, lab in have}
+    leaky = [lab for lab, x in sens.items() if x > 0]
+    if leaky:
+        out += (f" {_and(leaky)} still store{'s' if len(leaky) == 1 else ''} some sensitive data on `test_unseen` ("
+                + ", ".join(f"{sens[lab]:.3f}" for lab in leaky) + ")")
+        if "GRPO from zero-shot" in leaky:
+            pair = "test_unseen/{}-minus-" + GRPO_RECIPES["plain"][0] + "/sensitive_store_rate"
+            seeds = [r for r in _seeds(v, "plain")[1:] if pair.format(r) in p and sig(p[pair.format(r)])]
+            out += ("; GRPO's reward gives every wrong action the same 0, so nothing marks storing a card number "
+                    "as worse than any other mistake (the leak-penalty runs below test whether a penalty fixes that"
+                    + (", and plain GRPO's other seeds show that the size of the leak changes with the seed"
+                       if seeds else "") + ")")
+        out += "."
+    q = p.get("test_unseen/qlora-bf16-minus-sft-bf16/action_accuracy")
+    tq, ts = _j("train_qlora.json"), _j("train_sft.json")
+    if q:
+        verb = "matches" if sig(q) == 0 else ("beats" if sig(q) > 0 else "falls behind")
+        out += f" QLoRA {verb} plain LoRA SFT ({diff(q)})"
+        if tq and ts and "peak_reserved_gb" in tq and "peak_reserved_gb" in ts:
+            out += (f" with a 4-bit frozen base: peak GPU memory {tq['peak_reserved_gb']} GB vs "
+                    f"{ts['peak_reserved_gb']} GB")
+        out += "."
+        fl = (e or {}).get("method_flips", {}).get("qlora-bf16", {}).get("test_unseen")
+        if fl and sig(q) != 0 and fl["fixed_by_slot"]:
+            top, n = next(iter(fl["fixed_by_slot"].items()))
+            if n >= 0.8 * fl["fixed"]:
+                out += (f" That difference is {n} of its {fl['fixed']} gained turns in one slot (`{top}`, against "
+                        f"{fl['broken']} lost), the same borderline decision that 4-bit inference tips (see the "
+                        f"quantization finding); with one seed per method it is better read as training noise than "
+                        f"as an advantage of 4-bit training.")
+    return out
+
+
+# GRPO recipes and their runs (seed 0 first), all scored on the GPU PC
+GRPO_RECIPES = {"plain": ("grpo0-pc", "grpo0seed1-pc", "grpo0seed2-pc"),
+                "penalty": ("grpo0s-pc", "grpo0sseed1-pc"),
+                "unscaled": ("grpo0su-pc", "grpo0suseed1-pc")}
+_NUM = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight"}
+
+
+def _seeds(v: dict, recipe: str) -> list[str]:
+    return [r for r in GRPO_RECIPES[recipe] if r in v and all(s in v[r] for s in ("test", "test_unseen"))]
+
+
+def _counts(v: dict, runs: list[str], split: str) -> str:
+    """Sensitive turns each run stores on `split`, e.g. "42/102 and 30/102"."""
+    def one(r: str) -> str:
+        b = v[r][split]["sensitive_store_rate"]
+        return f"{round(b['value'] * b['n'])}/{b['n']}"
+    return _and([one(r) for r in runs])
+
+
+def _values(v: dict, runs: list[str], split: str, metric: str) -> str:
+    return _and([f"{v[r][split][metric]['value']:.3f}" for r in runs if metric in v[r][split]])
+
+
+def _against(v: dict, runs: list[str], refs: list[str], ref: str = "plain GRPO") -> str:
+    """"30/102 and 42/102 sensitive turns on `test` over two runs, against ... over plain GRPO's three seeds; ..."."""
+    own = "in one run" if len(runs) == 1 else f"over {_NUM.get(len(runs), len(runs))} runs"
+    theirs = f"in {ref}'s one run" if len(refs) == 1 else f"over {ref}'s {_NUM.get(len(refs), len(refs))} seeds"
+    return (f"{_counts(v, runs, 'test')} sensitive turns on `test` {own}, against {_counts(v, refs, 'test')} "
+            f"{theirs}; on `test_unseen`, {_counts(v, runs, 'test_unseen')} against {_counts(v, refs, 'test_unseen')}")
+
+
+def _side(v: dict, runs: list[str], refs: list[str], split: str = "test") -> int:
+    """+1 when every run stores more sensitive turns than every reference run on `split`, -1 when fewer, else 0."""
+    a = [v[r][split]["sensitive_store_rate"]["value"] for r in runs]
+    b = [v[r][split]["sensitive_store_rate"]["value"] for r in refs]
+    return 1 if min(a) > max(b) else -1 if max(a) < min(b) else 0
+
+
+def _chance(n1: int, n2: int) -> tuple[str, float] | None:
+    """How often n1 runs and n2 runs of two recipes that make no difference split this cleanly (all of one group above
+    all of the other, either way) by luck alone, in words and as a probability; None when the groups are too small
+    for that to mean anything."""
+    total = math.comb(n1 + n2, n1)
+    if total <= 2:
+        return None
+    g = math.gcd(2, total)
+    k, n = 2 // g, total // g
+    return f"{k} time{'s' if k > 1 else ''} in {n}", 2 / total
+
+
+def _runs_of(n: int, verb: str) -> str:
+    """'its one run leaks' / 'both of its runs leak' / 'all three of its runs leak'."""
+    return (f"its one run {verb}s" if n == 1 else f"both of its runs {verb}" if n == 2
+            else f"all {_NUM.get(n, n)} of its runs {verb}")
+
+
+def _verdict(p: float) -> str:
+    """What a chance probability is worth, in words."""
+    return ("so chance alone is unlikely to explain it" if p <= 0.05 else "so it is a hint, not proof" if p <= 0.25
+            else "so on its own it says little")
+
+
+def _range(v: dict, refs: list[str], split: str = "test") -> tuple[str, str] | None:
+    """The fewest and the most sensitive turns any reference run stores on `split`, e.g. ("4/102", "48/102")."""
+    if len(refs) < 2:
+        return None
+    bs = sorted((v[r][split]["sensitive_store_rate"] for r in refs), key=lambda b: b["value"])
+    return tuple(f"{round(b['value'] * b['n'])}/{b['n']}" for b in (bs[0], bs[-1]))
+
+
+def _spread(n1: int, n2: int, side: int, name: str, rng: tuple[str, str] | None = None) -> str:
+    """What a clean split between n1 runs with `name` and n2 runs without it is worth, or what an overlap means
+    (`rng`: the fewest and most sensitive turns a run without it stores on `test`)."""
+    if side == 0:
+        if rng:
+            return (f" The seed alone moves plain GRPO from {rng[0]} to {rng[1]} sensitive turns on `test`, so "
+                    "run-to-run variation can account for any difference here.")
+        return " Run-to-run variation alone can account for the difference."
+    c = _chance(n1, n2)
+    if c is None:
+        return " With one run of each, the difference may still be run-to-run variation."
+    words, p = c
+    return (f" With {_NUM.get(n1, n1)} run{'s' if n1 > 1 else ''} against {_NUM.get(n2, n2)}, a split this clean "
+            f"would happen by chance {words} even if {name} made no difference, {_verdict(p)}.")
+
+
+def _ranks(xs: list[float]) -> list[float]:
+    order = sorted(range(len(xs)), key=lambda i: xs[i])
+    r = [0.0] * len(xs)
+    i = 0
+    while i < len(order):
+        j = i
+        while j + 1 < len(order) and xs[order[j + 1]] == xs[order[i]]:
+            j += 1
+        for k in range(i, j + 1):
+            r[order[k]] = (i + j) / 2 + 1
+        i = j + 1
+    return r
+
+
+def _spearman(a: list[float], b: list[float]) -> float:
+    ra, rb = _ranks(a), _ranks(b)
+    ma, mb = sum(ra) / len(ra), sum(rb) / len(rb)
+    cov = sum((x - ma) * (y - mb) for x, y in zip(ra, rb, strict=True))
+    va, vb = sum((x - ma) ** 2 for x in ra), sum((y - mb) ** 2 for y in rb)
+    return cov / (va * vb) ** 0.5 if va and vb else 0.0
+
+
+def _perm_p(a: list[float], b: list[float]) -> float | None:
+    """Two-sided exact permutation p-value of a Spearman correlation: the share of all pairings of `b` with `a` whose
+    correlation is at least as far from zero; None above 8 runs (too many orderings to list)."""
+    if len(a) > 8:
+        return None
+    rho = abs(_spearman(a, b))
+    hits = total = 0
+    for perm in itertools.permutations(b):
+        total += 1
+        hits += abs(_spearman(a, list(perm))) >= rho - 1e-9
+    return hits / total
+
+
+def _recall_link(v: dict) -> str:
+    """Across all GRPO runs, whether the ones that leak less also store less of what they should."""
+    rs = [r for rec in GRPO_RECIPES for r in _seeds(v, rec) if "store_recall" in v[r]["test"]]
+    if len(rs) < 4:
+        return ""
+    leak = [v[r]["test"]["sensitive_store_rate"]["value"] for r in rs]
+    recall = [v[r]["test"]["store_recall"]["value"] for r in rs]
+    rho = _spearman(leak, recall)
+    corr = f"(rank correlation {rho:+.2f} between the leak and store recall on `test`)"
+    n = _NUM.get(len(rs), len(rs))
+    if abs(rho) < 0.5:
+        return (f" Across all {n} GRPO runs, the leak is not clearly tied to how much of what it should a run stores "
+                f"{corr}.")
+    tie = "tend to store less of what they should too" if rho > 0 else "tend to store more of what they should"
+    out = f" Across all {n} GRPO runs, the ones that leak less {tie} {corr}."
+    p = _perm_p(leak, recall)
+    if p is not None:
+        out += (f" Over every way of pairing the {n} recalls with the {n} leaks, one at least that strong in either "
+                f"direction turns up {p:.0%} of the time, {_verdict(p)}.")
+    return out
+
+
+_MECHANISM = (" The likely reason the penalty does not help is how GRPO turns rewards into a learning signal: TRL "
+              "(`scale_rewards=\"group\"`, its default) compares each answer with the other answers to the same "
+              "prompt, subtracting their mean and dividing by their spread. When a sensitive prompt's answers are "
+              "only \"store\" or \"no call\", scores of 0 and 1 and scores of -1 and 1 give exactly the same signal, "
+              "so the penalty only changes learning in groups that also hold a third kind of answer.")
+
+
+def _f_leak(w: dict, e: dict | None = None) -> str | None:
+    """GRPO with the leak penalty against plain GRPO, every seed of each, all scored on the PC."""
+    v = w["variants"]
+    runs, plain = _seeds(v, "penalty"), _seeds(v, "plain")
+    if not runs or not plain:
+        return None
+    side = _side(v, runs, plain)
+    what = "A leak penalty in the reward"
+    lead = (f"{what} does not stop the leak: {_runs_of(len(runs), 'leak')} more than any plain GRPO run." if side > 0
+            else f"{what} cuts the leak: {_runs_of(len(runs), 'leak')} less than any plain GRPO run." if side < 0
+            else f"{what} does not clearly change the leak: the runs with and without it overlap.")
+    out = (f"**{lead}** With one change to the reward (storing anything on a sensitive turn scores -1 instead of the 0 "
+           f"every other mistake gets), GRPO stores {_against(v, runs, plain)}.")
+    out += (f" Action accuracy on `test_unseen` is {_values(v, runs, 'test_unseen', 'action_accuracy')} with the "
+            f"penalty and {_values(v, plain, 'test_unseen', 'action_accuracy')} without.")
+    if side >= 0:
+        out += _MECHANISM + (" That does not explain why the leak rose." if side > 0 else "")
+    out += _spread(len(runs), len(plain), side, "the penalty", _range(v, plain))
+    out += (f" All GRPO runs are scored the same way on the GPU PC ({PC_NOTE}), not with llama.cpp, so their counts "
+            "are compared only with each other")
+    ag = (e or {}).get("backend_agreement", {}).get(plain[0], {}).get("test_unseen")
+    out += (f"; for plain GRPO the two backends give the same action on {ag['same_action']:.0%} of `test_unseen` "
+            f"turns." if ag else ".")
+    return out
+
+
+def _f_leak_unscaled(w: dict) -> str | None:
+    """The leak penalty with unscaled advantages (scale_rewards="none") against plain GRPO and the scaled penalty,
+    every seed of each."""
+    v = w["variants"]
+    runs, plain, scaled = _seeds(v, "unscaled"), _seeds(v, "plain"), _seeds(v, "penalty")
+    if not runs or not plain:
+        return None
+    side = _side(v, runs, plain)
+    vs = _side(v, runs, scaled) if scaled else 0
+    what = "With unscaled advantages, the leak penalty"
+    if side:
+        lead = (f"{what} cuts the leak: {_runs_of(len(runs), 'leak')} less than any plain GRPO run." if side < 0 else
+                f"{what} does not stop the leak: {_runs_of(len(runs), 'leak')} more than any plain GRPO run.")
+    else:
+        undone = vs < 0 and _side(v, scaled, plain) > 0
+        lead = (f"{what} {'no longer raises the leak, but it ' if undone else ''}does not clearly beat plain GRPO: the "
+                "runs with and without it overlap.")
+    out = (f"**{lead}** With `scale_rewards=\"none\"`, each answer's advantage is its reward minus its group's mean, "
+           "not divided by the group's spread, so a -1 now pushes twice as hard as a 0 on a store-or-not prompt. GRPO "
+           f"with this reward stores {_against(v, runs, plain)}.")
+    out += (f" Action accuracy on `test_unseen` is {_values(v, runs, 'test_unseen', 'action_accuracy')} with it and "
+            f"{_values(v, plain, 'test_unseen', 'action_accuracy')} for plain GRPO.")
+    if all("store_recall" in v[r]["test"] for r in runs + plain):
+        out += (f" Store recall on `test` is {_values(v, runs, 'test', 'store_recall')} with it and "
+                f"{_values(v, plain, 'test', 'store_recall')} for plain GRPO.")
+    out += _spread(len(runs), len(plain), side, "the penalty", _range(v, plain))
+    if scaled:
+        out += f" With the default scaling, the same penalty stores {_counts(v, scaled, 'test')} on `test`"
+        c = _chance(len(runs), len(scaled))
+        out += ("; every unscaled run leaks less than every scaled one"
+                + (f", a split that would happen by chance {c[0]} if the scaling made no difference, {_verdict(c[1])}"
+                   if c else "")
+                + "." if vs < 0 else ".")
+    out += _recall_link(v)
+    out += (" Dropping the scaling also changes the step size on every prompt, not only on sensitive ones, so this "
+            "recipe changes two things at once.")
+    return out
+
+
 def _f_errors(e: dict) -> str | None:
-    b = e["errors"].get(FT, {}).get("test_unseen")
+    b = e["errors"].get(ft_variant(e["errors"]), {}).get("test_unseen")
     if not b:
         return None
     ko = b["buckets"].get("key_only", 0)
@@ -239,26 +618,27 @@ def _f_errors(e: dict) -> str | None:
 def _f_quant(w: dict, e: dict | None) -> str | None:
     p = w["paired"]
     get = lambda v, ref, m: p.get(f"test_unseen/{v}-minus-{ref}/{m}")  # noqa: E731
-    q8, q4km = get("sft150-q8_0", FT, "action_accuracy"), get("sft150-q4_k_m", FT, "action_accuracy")
+    q8, q4km = get("sft150-q8_0", QB, "action_accuracy"), get("sft150-q4_k_m", QB, "action_accuracy")
     zq = get("zeroshot-q4_k_m", ZS, "action_accuracy")
     if not (q8 and q4km and zq):
         return None
     safe = all(abs(x["diff"]) < 0.01 for x in (q8, q4km)) and sig(zq) < 0
     lead = "4-bit is safe after fine-tuning, but not before." if safe else "Quantization effect on memory writes."
-    out = (f"**{lead}** Against the same model's BF16 file on `test_unseen`, the fine-tuned model's action accuracy "
-           f"changes by {diff(q8)} at Q8_0 and {diff(q4km)} at Q4_K_M. The zero-shot model at Q4_K_M changes by "
+    out = (f"**{lead}** Against the same model's BF16 file on `test_unseen`, the fine-tuned model's "
+           f"(checkpoint-150) action accuracy changes by {diff(q8)} at Q8_0 and {diff(q4km)} at Q4_K_M. The zero-shot "
+           f"model at Q4_K_M changes by "
            f"{diff(zq)}, with over-storing {diff(get('zeroshot-q4_k_m', ZS, 'over_store_rate'))} and sensitive "
            f"storing {diff(get('zeroshot-q4_k_m', ZS, 'sensitive_store_rate'))}.")
-    q40 = get("sft150-q4_0", FT, "action_accuracy")
+    q40 = get("sft150-q4_0", QB, "action_accuracy")
     fl = (e or {}).get("quantization_flips", {}).get("sft150-q4_0", {}).get("test_unseen")
     if q40 and fl and sig(q40) > 0 and fl["broken"] == 0:
         slots = _and([f"`{k}`" for k in fl["fixed_by_slot"]])
         out += (f" Q4_0 looks better than BF16 ({diff(q40)}), but every turn it changes is one BF16 got wrong "
                 f"({fl['fixed']} turns, all in {slots}), and its exact match moves by only "
-                f"{diff(get('sft150-q4_0', FT, 'exact_match'))}")
+                f"{diff(get('sft150-q4_0', QB, 'exact_match'))}")
         errs = (e or {}).get("errors", {})
         vw = [errs.get(v, {}).get("test_unseen", {}).get("buckets", {}).get("value_wrong", 0)
-              for v in (FT, "sft150-q4_0")]
+              for v in (QB, "sft150-q4_0")]
         out += (f" because its wrong values rise from {vw[0]} to {vw[1]} turns." if vw[1] > vw[0] else ".")
         out += " Rounding noise tipping one borderline cluster is the likely explanation, not a real gain."
     return out
@@ -278,9 +658,9 @@ def _f_ondevice(o: dict, w: dict | None) -> str | None:
            f"{b16['peak_rss_mb']:.0f} MB. Prompt processing is about the same for every file ({min(pre):.0f}–"
            f"{max(pre):.0f} tok/s), so the {o['prompt_tokens_median']:.0f}-token memory prompt costs "
            f"{min(ttft):.0f}–{max(ttft):.0f} ms before the first token.")
-    if w and FT in w["variants"] and "sft150-q4_0" in w["variants"]:
+    if w and QB in w["variants"] and "sft150-q4_0" in w["variants"]:
         out += (f" A full memory-write turn with the fine-tuned model takes a median "
-                f"{w['variants'][FT]['test_unseen']['median_seconds_per_turn']} s at BF16 and "
+                f"{w['variants'][QB]['test_unseen']['median_seconds_per_turn']} s at BF16 and "
                 f"{w['variants']['sft150-q4_0']['test_unseen']['median_seconds_per_turn']} s at Q4_0.")
     return out
 
@@ -346,8 +726,9 @@ def _f_retrieval(r: dict) -> str | None:
 def sec_findings() -> str | None:
     w, e, g, o, r = (_j(n) for n in ("write.json", "write_errors.json", "gate.json", "ondevice.json",
                                      "retrieval_test.json"))
-    items = [w and _f_finetune(w), e and _f_errors(e), w and _f_quant(w, e), o and _f_ondevice(o, w),
-             g and _f_gate(g), r and _f_retrieval(r)]
+    items = [w and _f_finetune(w), w and _f_methods(w, e), w and _f_leak(w, e), w and _f_leak_unscaled(w),
+             e and _f_errors(e), w and _f_quant(w, e), o and _f_ondevice(o, w), g and _f_gate(g),
+             r and _f_retrieval(r)]
     items = [x for x in items if x]
     if not items:
         return None

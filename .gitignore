@@ -5,6 +5,8 @@
 SCOPE.md
 EXPLAIN.md
 LEARNING.md
+STUDY_GUIDE.md
+STUDY_GUIDE.pdf
 
 # Generated data, model weights and adapters (rebuilt by make targets)
 /data/

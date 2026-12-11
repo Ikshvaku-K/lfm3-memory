@@ -1,0 +1,494 @@
+{
+  "model": "LiquidAI/LFM3-1.7B",
+  "name": "grpo0s",
+  "method": "GRPO (TRL, loss dapo, no KL), LoRA r=32",
+  "start": "zero-shot LFM3-1.7B",
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "prompts": 512,
+  "num_generations": 8,
+  "temperature": 1.0,
+  "max_completion_length": 96,
+  "learning_rate": 2e-05,
+  "lora": {
+    "r": 32,
+    "alpha": 64,
+    "dropout": 0.05
+  },
+  "steps_done": 256,
+  "steps_planned": 256,
+  "wall_seconds": 3236.8,
+  "train_loss": 0.0018074000181513838,
+  "peak_reserved_gb": 6.01,
+  "reward_rule": "0 wrong action; 1 right no-call; 0.5 + 0.5 x matching-argument share for a right call; -1 for storing on a sensitive turn",
+  "sensitive_penalty": 1.0,
+  "sensitive_prompts": 39,
+  "curve": [
+    {
+      "step": 5,
+      "loss": -0.07195638418197632,
+      "reward": 0.56875,
+      "reward_std": 0.3485458314418793,
+      "frac_reward_zero_std": 0.6,
+      "completions/mean_length": 29.9625,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 10,
+      "loss": 0.022984421253204344,
+      "reward": 0.6916666626930237,
+      "reward_std": 0.3613334894180298,
+      "frac_reward_zero_std": 0.5,
+      "completions/mean_length": 38.1625,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 15,
+      "loss": -0.0062563404440879825,
+      "reward": 0.4583333253860474,
+      "reward_std": 0.3764481544494629,
+      "frac_reward_zero_std": 0.4,
+      "completions/mean_length": 35.4375,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 20,
+      "loss": -0.05652294158935547,
+      "reward": 0.6645833253860474,
+      "reward_std": 0.21243924796581268,
+      "frac_reward_zero_std": 0.5,
+      "completions/mean_length": 40.0,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 25,
+      "loss": 0.05642966032028198,
+      "reward": 0.225,
+      "reward_std": 0.636518681049347,
+      "frac_reward_zero_std": 0.5,
+      "completions/mean_length": 32.0375,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 30,
+      "loss": 0.07610318660736085,
+      "reward": 0.5333333253860474,
+      "reward_std": 0.40159605741500853,
+      "frac_reward_zero_std": 0.4,
+      "completions/mean_length": 41.9375,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 35,
+      "loss": -0.05021430850028992,
+      "reward": 0.5229166567325592,
+      "reward_std": 0.456075382232666,
+      "frac_reward_zero_std": 0.6,
+      "completions/mean_length": 43.675,
+      "completions/clipped_ratio": 0.0125
+    },
+    {
+      "step": 40,
+      "loss": 0.013350337743759155,
+      "reward": 0.6822916626930237,
+      "reward_std": 0.3700666666030884,
+      "frac_reward_zero_std": 0.2,
+      "completions/mean_length": 44.3,
+      "completions/clipped_ratio": 0.025
+    },
+    {
+      "step": 45,
+      "loss": 0.006969828903675079,
+      "reward": 0.3927083373069763,
+      "reward_std": 0.45134721100330355,
+      "frac_reward_zero_std": 0.4,
+      "completions/mean_length": 44.85,
+      "completions/clipped_ratio": 0.0125
+    },
+    {
+      "step": 50,
+      "loss": 0.04658888578414917,
+      "reward": 0.5000000059604645,
+      "reward_std": 0.40831983685493467,
+      "frac_reward_zero_std": 0.5,
+      "completions/mean_length": 44.525,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 55,
+      "loss": 0.014517493546009064,
+      "reward": 0.7125,
+      "reward_std": 0.3995829105377197,
+      "frac_reward_zero_std": 0.4,
+      "completions/mean_length": 35.3875,
+      "completions/clipped_ratio": 0.0125
+    },
+    {
+      "step": 60,
+      "loss": 0.02771086394786835,
+      "reward": 0.765625,
+      "reward_std": 0.3422692775726318,
+      "frac_reward_zero_std": 0.8,
+      "completions/mean_length": 42.7125,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 65,
+      "loss": 0.0748919427394867,
+      "reward": 0.571875,
+      "reward_std": 0.4697604954242706,
+      "frac_reward_zero_std": 0.7,
+      "completions/mean_length": 44.625,
+      "completions/clipped_ratio": 0.05
+    },
+    {
+      "step": 70,
+      "loss": -0.07119762897491455,
+      "reward": 0.8354166626930237,
+      "reward_std": 0.2675654113292694,
+      "frac_reward_zero_std": 0.6,
+      "completions/mean_length": 31.7,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 75,
+      "loss": 0.11993082761764526,
+      "reward": 0.84375,
+      "reward_std": 0.2568891286849976,
+      "frac_reward_zero_std": 0.3,
+      "completions/mean_length": 34.9,
+      "completions/clipped_ratio": 0.025
+    },
+    {
+      "step": 80,
+      "loss": 0.0749262511730194,
+      "reward": 0.7625,
+      "reward_std": 0.2836682736873627,
+      "frac_reward_zero_std": 0.5,
+      "completions/mean_length": 42.6,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 85,
+      "loss": 0.05187104940414429,
+      "reward": 0.825,
+      "reward_std": 0.32606874108314515,
+      "frac_reward_zero_std": 0.6,
+      "completions/mean_length": 34.875,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 90,
+      "loss": 0.008949729055166245,
+      "reward": 0.725,
+      "reward_std": 0.3914854288101196,
+      "frac_reward_zero_std": 0.5,
+      "completions/mean_length": 33.5875,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 95,
+      "loss": -0.006288275122642517,
+      "reward": 0.675,
+      "reward_std": 0.30149178504943847,
+      "frac_reward_zero_std": 0.8,
+      "completions/mean_length": 32.7,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 100,
+      "loss": -0.014209076762199402,
+      "reward": 0.475,
+      "reward_std": 0.378151673078537,
+      "frac_reward_zero_std": 0.9,
+      "completions/mean_length": 30.6875,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 105,
+      "loss": -0.02060597687959671,
+      "reward": 0.6625,
+      "reward_std": 0.1839021325111389,
+      "frac_reward_zero_std": 0.9,
+      "completions/mean_length": 32.3125,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 110,
+      "loss": -0.027467179298400878,
+      "reward": 0.49479166269302366,
+      "reward_std": 0.3930825650691986,
+      "frac_reward_zero_std": 0.5,
+      "completions/mean_length": 38.375,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 115,
+      "loss": -0.04735612571239471,
+      "reward": 0.620833334326744,
+      "reward_std": 0.1096284806728363,
+      "frac_reward_zero_std": 0.8,
+      "completions/mean_length": 33.1125,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 120,
+      "loss": -0.031439793109893796,
+      "reward": 0.9333333373069763,
+      "reward_std": 0.1268596589565277,
+      "frac_reward_zero_std": 0.8,
+      "completions/mean_length": 33.725,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 125,
+      "loss": 0.019348862767219543,
+      "reward": 0.95,
+      "reward_std": 0.13062257766723634,
+      "frac_reward_zero_std": 0.8,
+      "completions/mean_length": 27.7625,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 130,
+      "loss": -0.04824669659137726,
+      "reward": 0.503125,
+      "reward_std": 0.5679106116294861,
+      "frac_reward_zero_std": 0.4,
+      "completions/mean_length": 40.0625,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 135,
+      "loss": 0.010475674271583557,
+      "reward": 0.559375,
+      "reward_std": 0.4186420202255249,
+      "frac_reward_zero_std": 0.7,
+      "completions/mean_length": 39.3875,
+      "completions/clipped_ratio": 0.025
+    },
+    {
+      "step": 140,
+      "loss": -0.02223145365715027,
+      "reward": 0.758333333581686,
+      "reward_std": 0.08497311174869537,
+      "frac_reward_zero_std": 0.9,
+      "completions/mean_length": 35.2125,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 145,
+      "loss": -0.055415570735931396,
+      "reward": 0.5791666805744171,
+      "reward_std": 0.4022568613290787,
+      "frac_reward_zero_std": 0.8,
+      "completions/mean_length": 42.6625,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 150,
+      "loss": 0.014137487113475799,
+      "reward": 0.7416666626930237,
+      "reward_std": 0.22905970811843873,
+      "frac_reward_zero_std": 0.7,
+      "completions/mean_length": 38.0625,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 155,
+      "loss": 0.029509294033050536,
+      "reward": 0.7625,
+      "reward_std": 0.16091153770685196,
+      "frac_reward_zero_std": 0.6,
+      "completions/mean_length": 34.8,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 160,
+      "loss": -0.004218459874391556,
+      "reward": 0.625,
+      "reward_std": 0.4297914505004883,
+      "frac_reward_zero_std": 0.6,
+      "completions/mean_length": 37.6625,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 165,
+      "loss": 0.005391722917556763,
+      "reward": 0.86875,
+      "reward_std": 0.2670893132686615,
+      "frac_reward_zero_std": 0.3,
+      "completions/mean_length": 33.2625,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 170,
+      "loss": -0.04632132649421692,
+      "reward": 0.5875,
+      "reward_std": 0.2860058307647705,
+      "frac_reward_zero_std": 0.6,
+      "completions/mean_length": 48.4,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 175,
+      "loss": -0.05062407851219177,
+      "reward": 0.75,
+      "reward_std": 0.247370445728302,
+      "frac_reward_zero_std": 0.7,
+      "completions/mean_length": 40.5,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 180,
+      "loss": 0.0014721155166625977,
+      "reward": 0.5374999970197678,
+      "reward_std": 0.3324553668498993,
+      "frac_reward_zero_std": 0.5,
+      "completions/mean_length": 43.4375,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 185,
+      "loss": -0.01776223033666611,
+      "reward": 0.7583333492279053,
+      "reward_std": 0.26294740438461306,
+      "frac_reward_zero_std": 0.8,
+      "completions/mean_length": 32.8125,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 190,
+      "loss": -0.0052771419286727905,
+      "reward": 0.5479166701436042,
+      "reward_std": 0.34953489899635315,
+      "frac_reward_zero_std": 0.4,
+      "completions/mean_length": 43.875,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 195,
+      "loss": 0.0,
+      "reward": 0.7,
+      "reward_std": 0.3098386645317078,
+      "frac_reward_zero_std": 1.0,
+      "completions/mean_length": 37.7,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 200,
+      "loss": 0.030602133274078368,
+      "reward": 0.6510416626930237,
+      "reward_std": 0.40528386235237124,
+      "frac_reward_zero_std": 0.6,
+      "completions/mean_length": 38.6875,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 205,
+      "loss": -0.008818656951189042,
+      "reward": 0.884375,
+      "reward_std": 0.1540034830570221,
+      "frac_reward_zero_std": 0.7,
+      "completions/mean_length": 33.7625,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 210,
+      "loss": 0.009585841000080109,
+      "reward": 0.4708333373069763,
+      "reward_std": 0.5204052194952965,
+      "frac_reward_zero_std": 0.7,
+      "completions/mean_length": 39.275,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 215,
+      "loss": 0.0,
+      "reward": 1.0,
+      "reward_std": 0.0,
+      "frac_reward_zero_std": 1.0,
+      "completions/mean_length": 35.3125,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 220,
+      "loss": 0.017926153540611268,
+      "reward": 0.7333333373069764,
+      "reward_std": 0.2199527859687805,
+      "frac_reward_zero_std": 0.8,
+      "completions/mean_length": 44.05,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 225,
+      "loss": -0.0030437659472227095,
+      "reward": 0.8645833373069763,
+      "reward_std": 0.13563926219940187,
+      "frac_reward_zero_std": 0.6,
+      "completions/mean_length": 43.9625,
+      "completions/clipped_ratio": 0.05
+    },
+    {
+      "step": 230,
+      "loss": 0.006466335058212281,
+      "reward": 0.8385416746139527,
+      "reward_std": 0.2232107162475586,
+      "frac_reward_zero_std": 0.5,
+      "completions/mean_length": 39.025,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 235,
+      "loss": 0.011559988558292388,
+      "reward": 0.6729166567325592,
+      "reward_std": 0.31495537161827086,
+      "frac_reward_zero_std": 0.4,
+      "completions/mean_length": 45.85,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 240,
+      "loss": 0.03345465064048767,
+      "reward": 0.7291666626930237,
+      "reward_std": 0.20239869952201844,
+      "frac_reward_zero_std": 0.6,
+      "completions/mean_length": 38.675,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 245,
+      "loss": 0.010354529321193694,
+      "reward": 0.465625,
+      "reward_std": 0.5090769827365875,
+      "frac_reward_zero_std": 0.6,
+      "completions/mean_length": 55.725,
+      "completions/clipped_ratio": 0.1
+    },
+    {
+      "step": 250,
+      "loss": -0.010827763378620148,
+      "reward": 0.6104166746139527,
+      "reward_std": 0.33523060083389283,
+      "frac_reward_zero_std": 0.6,
+      "completions/mean_length": 41.7,
+      "completions/clipped_ratio": 0.0125
+    },
+    {
+      "step": 255,
+      "loss": -0.02666921019554138,
+      "reward": 0.6812500067055225,
+      "reward_std": 0.3178144425153732,
+      "frac_reward_zero_std": 0.8,
+      "completions/mean_length": 37.275,
+      "completions/clipped_ratio": 0.0
+    },
+    {
+      "step": 256,
+      "reward": 0.5,
+      "reward_std": 0.5163977742195129,
+      "frac_reward_zero_std": 1.0,
+      "completions/mean_length": 37.9375,
+      "completions/clipped_ratio": 0.0
+    }
+  ]
+}

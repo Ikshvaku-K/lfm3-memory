@@ -1,0 +1,9 @@
+{
+  "policy_variant": "zeroshot-hf",
+  "train_prompts_scored": 3000,
+  "on_policy_errors": 1548,
+  "pairs": 1548,
+  "sources": {
+    "on_policy": 1548
+  }
+}

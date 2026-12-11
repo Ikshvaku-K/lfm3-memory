@@ -1,0 +1,142 @@
+{
+  "model": "LiquidAI/LFM3-1.7B",
+  "name": "dpo0",
+  "method": "DPO (sigmoid + SFT loss), LoRA r=16",
+  "start": "zero-shot LFM3-1.7B",
+  "reference": "zero-shot",
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "pairs": 1548,
+  "pairs_summary": {
+    "policy_variant": "zeroshot-hf",
+    "train_prompts_scored": 3000,
+    "on_policy_errors": 1548,
+    "pairs": 1548,
+    "sources": {
+      "on_policy": 1548
+    }
+  },
+  "beta": 0.1,
+  "learning_rate": 2e-05,
+  "effective_batch": 16,
+  "steps_done": 97,
+  "steps_planned": 97,
+  "wall_seconds": 1773.7,
+  "train_loss": 0.5998590378109941,
+  "curve": [
+    {
+      "loss": 2.1900562286376952,
+      "rewards/accuracies": 0.275,
+      "rewards/margins": -0.0020971204387024043,
+      "step": 5
+    },
+    {
+      "loss": 1.9656721115112306,
+      "rewards/accuracies": 0.725,
+      "rewards/margins": 0.05542405997402966,
+      "step": 10
+    },
+    {
+      "loss": 1.9470287322998048,
+      "rewards/accuracies": 0.95,
+      "rewards/margins": 0.4829989794641733,
+      "step": 15
+    },
+    {
+      "loss": 1.1148269653320313,
+      "rewards/accuracies": 0.975,
+      "rewards/margins": 1.0082753041759134,
+      "step": 20
+    },
+    {
+      "loss": 0.7334559440612793,
+      "rewards/accuracies": 0.9875,
+      "rewards/margins": 1.581887874007225,
+      "step": 25
+    },
+    {
+      "loss": 0.5532408714294433,
+      "rewards/accuracies": 1.0,
+      "rewards/margins": 1.9568862646818161,
+      "step": 30
+    },
+    {
+      "loss": 0.42347135543823244,
+      "rewards/accuracies": 1.0,
+      "rewards/margins": 2.7732537776231765,
+      "step": 35
+    },
+    {
+      "loss": 0.36065874099731443,
+      "rewards/accuracies": 1.0,
+      "rewards/margins": 2.7108725935220717,
+      "step": 40
+    },
+    {
+      "loss": 0.3778120517730713,
+      "rewards/accuracies": 1.0,
+      "rewards/margins": 3.325148245692253,
+      "step": 45
+    },
+    {
+      "loss": 0.29437785148620604,
+      "rewards/accuracies": 0.9875,
+      "rewards/margins": 3.5583283990621566,
+      "step": 50
+    },
+    {
+      "loss": 0.27648181915283204,
+      "rewards/accuracies": 1.0,
+      "rewards/margins": 3.6099746972322464,
+      "step": 55
+    },
+    {
+      "loss": 0.22827534675598143,
+      "rewards/accuracies": 1.0,
+      "rewards/margins": 3.6730975598096847,
+      "step": 60
+    },
+    {
+      "loss": 0.17536700963974,
+      "rewards/accuracies": 1.0,
+      "rewards/margins": 4.136917632818222,
+      "step": 65
+    },
+    {
+      "loss": 0.17824900150299072,
+      "rewards/accuracies": 1.0,
+      "rewards/margins": 3.724987429380417,
+      "step": 70
+    },
+    {
+      "loss": 0.14644049406051635,
+      "rewards/accuracies": 1.0,
+      "rewards/margins": 4.004304194450379,
+      "step": 75
+    },
+    {
+      "loss": 0.1645900011062622,
+      "rewards/accuracies": 1.0,
+      "rewards/margins": 3.7250060975551604,
+      "step": 80
+    },
+    {
+      "loss": 0.1586677312850952,
+      "rewards/accuracies": 1.0,
+      "rewards/margins": 4.327995222806931,
+      "step": 85
+    },
+    {
+      "loss": 0.15161483287811278,
+      "rewards/accuracies": 1.0,
+      "rewards/margins": 3.8492994368076325,
+      "step": 90
+    },
+    {
+      "loss": 0.15857590436935426,
+      "rewards/accuracies": 1.0,
+      "rewards/margins": 4.2164955079555515,
+      "step": 95
+    }
+  ],
+  "peak_reserved_gb": 4.87
+}

@@ -33,6 +33,14 @@ from lfm3mem.tools import parse_calls  # noqa: E402
 MODEL_ID = "LiquidAI/LFM3-1.7B"
 PRED_DIR = ROOT / "data/preds"
 BASELINE_VARIANT = "zeroshot-bf16"
+# further paired comparisons between training methods (variant -> reference variants)
+EXTRA_REFS = {"sft-bf16": ["sft150-bf16"], "qlora-bf16": ["sft-bf16"], "dpo0-bf16": ["sft-bf16"],
+              "grpo0-bf16": ["sft-bf16", "dpo0-bf16"],
+              # GRPO on the PC: each recipe's seed 0 against plain GRPO, and each extra seed against its own seed 0
+              "grpo0s-pc": ["grpo0-pc"], "grpo0su-pc": ["grpo0-pc", "grpo0s-pc"], "grpo0seed1-pc": ["grpo0-pc"],
+              "grpo0seed2-pc": ["grpo0-pc"], "grpo0sseed1-pc": ["grpo0s-pc"], "grpo0suseed1-pc": ["grpo0su-pc"]}
+# NAME-pc: scored on the GPU PC with transformers (bf16, CUDA, batches of 16) instead of llama.cpp on the Mac;
+# these are compared only with each other, never with the llama.cpp files (the backend alone changes answers)
 
 
 def render(tok, rec) -> str:
@@ -123,7 +131,7 @@ def score() -> dict:
     for (variant, split), d in per.items():
         # vs the zero-shot BF16 model, and a quantised file (NAME-q*) vs its own NAME-bf16
         stem, _, quant = variant.rpartition("-")
-        refs = [BASELINE_VARIANT]
+        refs = [*([] if variant.endswith("-pc") else [BASELINE_VARIANT]), *EXTRA_REFS.get(variant, [])]
         if stem and quant.startswith("q"):
             refs.append(f"{stem}-bf16")
         for ref in dict.fromkeys(refs):

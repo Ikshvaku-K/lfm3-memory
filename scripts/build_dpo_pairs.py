@@ -1,8 +1,9 @@
-"""Component A, step 3a: build DPO preference pairs for store/skip decisions -> data/dpo/pairs.jsonl.
+"""Component A, step 3a: build DPO preference pairs for store/skip decisions -> data/dpo/<name>.jsonl.
 
-Pair rule (fixed before any test-set evaluation of the SFT model):
-  1. On-policy: every train prompt where the SFT model's greedy output is not an exact match gives a pair
-     (chosen = gold completion, rejected = the SFT output).
+Pair rule (fixed before any test-set evaluation of the trained model):
+  1. On-policy: every train prompt where the policy model's greedy output is not an exact match gives a pair
+     (chosen = gold completion, rejected = the policy's own output). The policy is the model DPO starts
+     from: the zero-shot model (`--variant zeroshot-hf`, answers from generate_hf.py) or an SFT model.
   2. If that yields fewer than TARGET pairs, top up with rule-based rejections on other train prompts,
      cycling over the error types the memory policy cares about:
        - over-store: a memory_write for a turn that must not be stored (one-off, passenger, hypothetical,
@@ -73,7 +74,8 @@ def rule_rejection(rec: dict, rng: random.Random) -> tuple[str, list[dict]] | No
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--variant", default="sft-bf16")
+    ap.add_argument("--variant", default="zeroshot-hf")
+    ap.add_argument("--name", default="dpo0")
     args = ap.parse_args()
     from transformers import AutoTokenizer
 
@@ -106,14 +108,14 @@ def main() -> None:
         src, calls = rej
         pairs.append(pair(r, calls, src))
         sources[src] += 1
-    out = ROOT / "data/dpo/pairs.jsonl"
+    out = ROOT / f"data/dpo/{args.name}.jsonl"
     out.parent.mkdir(parents=True, exist_ok=True)
     with open(out, "w") as f:
         for p in pairs:
             f.write(json.dumps(p, ensure_ascii=False) + "\n")
-    summary = {"sft_variant": args.variant, "train_prompts_scored": len(preds), "on_policy_errors": on_policy,
+    summary = {"policy_variant": args.variant, "train_prompts_scored": len(preds), "on_policy_errors": on_policy,
                "pairs": len(pairs), "sources": dict(sources)}
-    (ROOT / "reports/dpo_pairs.json").write_text(json.dumps(summary, indent=2))
+    (ROOT / f"reports/dpo_pairs_{args.name}.json").write_text(json.dumps(summary, indent=2))
     print(json.dumps(summary, indent=2))
 
 

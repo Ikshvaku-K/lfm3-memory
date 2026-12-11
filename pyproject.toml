@@ -44,3 +44,7 @@ src = ["src", "tests"]
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.per-file-ignores]
+# the memory-policy prompt is model input: its wording (and line breaks) must stay exactly as evaluated
+"src/lfm3mem/data/prompts.py" = ["E501"]

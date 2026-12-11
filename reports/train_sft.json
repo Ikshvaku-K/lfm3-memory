@@ -1,11 +1,15 @@
 {
   "model": "LiquidAI/LFM3-1.7B",
-  "checkpoint": "models/sft-lora/checkpoint-150",
+  "name": "sft",
+  "method": "LoRA (bf16 base)",
+  "device": "NVIDIA GeForce RTX 3060 Ti",
+  "torch": "2.14.1+cu130",
+  "checkpoint": "models/adapters/sft",
   "train_examples": 3000,
-  "steps_done": 150,
+  "steps_done": 376,
   "steps_planned": 376,
-  "epochs_done": 0.8,
-  "epochs_planned": 2,
+  "epochs_done": 2.0,
+  "epochs_planned": 2.0,
   "per_device_batch": 4,
   "grad_accum": 4,
   "effective_batch": 16,
@@ -13,6 +17,7 @@
   "lr_schedule": "cosine",
   "max_length": 2048,
   "seed": 0,
+  "gradient_checkpointing": true,
   "lora": {
     "r": 16,
     "alpha": 32,
@@ -29,82 +34,196 @@
       "w3"
     ]
   },
+  "wall_seconds": 2893.1,
+  "resumed": false,
+  "train_loss": 0.037800672997771935,
   "loss_curve": [
     {
       "step": 10,
-      "loss": 1.060943031311035,
-      "token_accuracy": 0.8035146906971932
+      "loss": 1.0632804870605468,
+      "token_accuracy": 0.8036172792315484
     },
     {
       "step": 20,
-      "loss": 0.2520916938781738,
-      "token_accuracy": 0.9285441115498543
+      "loss": 0.2537999153137207,
+      "token_accuracy": 0.9277529463171958
     },
     {
       "step": 30,
-      "loss": 0.04817696511745453,
-      "token_accuracy": 0.9805613473057747
+      "loss": 0.047416508197784424,
+      "token_accuracy": 0.9821272701025009
     },
     {
       "step": 40,
-      "loss": 0.015610595047473908,
-      "token_accuracy": 0.9932607233524322
+      "loss": 0.014964471757411956,
+      "token_accuracy": 0.9941185861825943
     },
     {
       "step": 50,
-      "loss": 0.017876814305782317,
-      "token_accuracy": 0.9936127945780754
+      "loss": 0.015331271290779113,
+      "token_accuracy": 0.9949834838509559
     },
     {
       "step": 60,
-      "loss": 0.008182428777217865,
-      "token_accuracy": 0.9983195513486862
+      "loss": 0.003502055257558823,
+      "token_accuracy": 0.9994258120656013
     },
     {
       "step": 70,
-      "loss": 0.0190699964761734,
-      "token_accuracy": 0.9948367193341255
+      "loss": 0.012250645458698273,
+      "token_accuracy": 0.9959665477275849
     },
     {
       "step": 80,
-      "loss": 0.003258896991610527,
-      "token_accuracy": 0.9982630923390389
+      "loss": 0.003323306515812874,
+      "token_accuracy": 0.9991337716579437
     },
     {
       "step": 90,
-      "loss": 0.0010424811393022538,
-      "token_accuracy": 0.9996621623635292
+      "loss": 0.0013316566124558448,
+      "token_accuracy": 0.9992647051811219
     },
     {
       "step": 100,
-      "loss": 0.0007594952825456857,
-      "token_accuracy": 0.999709302186966
+      "loss": 0.00033172452822327614,
+      "token_accuracy": 1.0
     },
     {
       "step": 110,
-      "loss": 0.0007546578999608755,
+      "loss": 0.0020268121734261513,
       "token_accuracy": 0.9994897961616516
     },
     {
       "step": 120,
-      "loss": 0.001778024435043335,
-      "token_accuracy": 0.9990336269140243
+      "loss": 0.0018099963665008545,
+      "token_accuracy": 0.9994186043739319
     },
     {
       "step": 130,
-      "loss": 0.0011224575340747834,
-      "token_accuracy": 0.9993515744805336
+      "loss": 0.0005584847647696733,
+      "token_accuracy": 1.0
     },
     {
       "step": 140,
-      "loss": 0.00015475761611014605,
+      "loss": 0.0001647413824684918,
       "token_accuracy": 1.0
     },
     {
       "step": 150,
-      "loss": 9.284677216783165e-05,
+      "loss": 0.0001212325063534081,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 160,
+      "loss": 7.983429823070765e-05,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 170,
+      "loss": 8.706841617822647e-05,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 180,
+      "loss": 6.464989855885506e-05,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 190,
+      "loss": 5.51731267478317e-05,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 200,
+      "loss": 5.4389511933550236e-05,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 210,
+      "loss": 4.4822739437222483e-05,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 220,
+      "loss": 4.263217851985246e-05,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 230,
+      "loss": 4.0776978130452336e-05,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 240,
+      "loss": 4.5784941175952556e-05,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 250,
+      "loss": 4.250696219969541e-05,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 260,
+      "loss": 5.021362449042499e-05,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 270,
+      "loss": 4.6631004079245034e-05,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 280,
+      "loss": 4.273910017218441e-05,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 290,
+      "loss": 4.3419914436526594e-05,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 300,
+      "loss": 4.7170170000754295e-05,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 310,
+      "loss": 3.553277929313481e-05,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 320,
+      "loss": 3.6885245935991404e-05,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 330,
+      "loss": 3.985499206464738e-05,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 340,
+      "loss": 4.7216593520715834e-05,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 350,
+      "loss": 4.0881772292777896e-05,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 360,
+      "loss": 3.9616168942302464e-05,
+      "token_accuracy": 1.0
+    },
+    {
+      "step": 370,
+      "loss": 3.6903482396155596e-05,
       "token_accuracy": 1.0
     }
   ],
-  "note": "The planned run was interrupted (the laptop slept on low battery and the process ended at step 157). checkpoint-150 is the last saved checkpoint and is the adapter evaluated here."
+  "note": "",
+  "peak_reserved_gb": 4.98
 }

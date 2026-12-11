@@ -1,7 +1,7 @@
-"""Write reports/train_sft.json from a saved SFT checkpoint (trainer state, training args, LoRA config).
+"""Write reports/train_<name>.json from a saved SFT checkpoint (trainer state, training args, LoRA config).
 
 Used when a run did not reach its last step: train_sft.py writes the same report itself when it finishes.
-Usage: summarize_sft.py models/sft-lora/checkpoint-150 [--note "why the run stopped"]
+Usage: summarize_sft.py models/sft-lora/checkpoint-150 --name sft150 [--note "why the run stopped"]
 """
 
 from __future__ import annotations
@@ -18,6 +18,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("checkpoint")
     ap.add_argument("--note", default="")
+    ap.add_argument("--name", default="sft150")
     args = ap.parse_args()
     ck = ROOT / args.checkpoint
     state = json.loads((ck / "trainer_state.json").read_text())
@@ -43,7 +44,7 @@ def main() -> None:
                        for h in hist],
         "note": args.note,
     }
-    (ROOT / "reports/train_sft.json").write_text(json.dumps(rep, indent=2))
+    (ROOT / f"reports/train_{args.name}.json").write_text(json.dumps(rep, indent=2))
     print(json.dumps({k: v for k, v in rep.items() if k != "loss_curve"}, indent=2))
 
 
